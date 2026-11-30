@@ -197,6 +197,11 @@ Theme: **make it the tool a security auditor reaches for.**
   kube-bench for CIS node checks, kubeaudit, or Terrascan). One clean adapter = one PR.
 - **Waiver/suppression maturity** — richer `.tatar-kuber.yaml` policy, expiring waivers with
   audit trail, per-team baselines.
+- **README: a measured "Numbers" section** — what the Lab corpus catches (findings on the
+  vulnerable manifests, none on the hardened ones), as a table next to the command that
+  reproduces it (`verify-lab`). The numbers are produced by running it, never written by hand.
+- **README: a link row under the title** — Install · Quick start · Documentation · live report,
+  next to the language selector, so a reader reaches the right section without scrolling.
 
 ---
 
@@ -450,6 +455,11 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
   (нэр дэвшигч: CIS node-д kube-bench, эсвэл kubeaudit, Terrascan). Нэг цэвэр adapter = нэг PR.
 - **Waiver/suppression боловсронгуй** — илүү баялаг `.tatar-kuber.yaml`, хугацаатай waiver +
   аудитын мөр, багийн baseline.
+- **README: хэмжсэн "Numbers" хэсэг** — Lab corpus юуг барьдаг (эмзэг manifest дээр хэдэн
+  finding, хатууруулсан дээр нэг ч үгүй)-ийг хүснэгтээр, үүнийг давтан гаргадаг командын
+  (`verify-lab`) хажууд. Тоог гараар бичихгүй, команд ажиллуулж гаргана.
+- **README: гарчгийн доорх холбоосын мөр** — Install · Quick start · Documentation · live
+  report, хэл сонгогчийн хажууд, уншигч гүйлгэхгүйгээр хүссэн хэсэгтээ хүрнэ.
 
 ---
 
