@@ -171,6 +171,53 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
 
 ---
 
+## Since v1.0.6 — done, waiting, deferred, declined
+
+**Done after the v1.0.6 release**
+
+- **README in two files** — `README.md` (English) and `README.mn.md` (Mongolian), each with an
+  "English · Монгол" line at the top. The tests read both: the language line must exist, flags and
+  headings must match, and the release badge, build example, status line and package count are
+  checked in each.
+- **Roadmap** — the README "Numbers" section and link row planned (Release 2 below).
+
+**Waiting for a decision, next release (v1.0.7)**
+
+1. **Four open Dependabot PRs** — #4 syft 0.24.3, #6 goreleaser-action 7.3.0, #8 docker/login-action
+   4.8.0, #9 golang 1.27-alpine. All four sit on the release path, so they are applied by hand in our
+   own commit and the PRs closed, never merged from the bot: the bot stays out of the Contributors
+   list. They can only be verified by cutting the release.
+2. **Release signing and provenance (cosign)** — yes or no. Needs a release to test.
+3. **Module Overview** — `doctor --controls` prints the 33 canonical controls, the rule count per
+   scanner and what no scanner checks, from the same registry as `docs/coverage.md`. Small, waiting
+   for a yes.
+4. **OpenSSF Scorecard** — the criteria that need an API token are run by the maintainer.
+5. **Comparison with Tatar-Triage** — needs a local clone to compare `CHANGELOG.md`,
+   `CONTRIBUTORS.md` and the workflows properly.
+6. **Dependabot rights** — whether to cut `open-pull-requests-limit` or drop the release-path
+   packages from `dependabot.yml`.
+
+**Deferred**
+
+- **Image-signature check** — flag images in the scanned cluster that carry no cosign signature.
+  A real gap (`TATAR-IMG-004` only catches an unapproved registry), but the work is the size of a
+  5th scanner: a pinned tool, an adapter, image discovery, a registry entry, docs in both
+  languages and CI. It belongs with the "5th scanner adapter" item below.
+
+**Declined, with the reason**
+
+- **Web shell signatures in images** — pattern matching on `eval(` and `<%` also matches ordinary
+  frameworks and admin panels, and the signatures need constant updating. That is malware
+  detection, not posture.
+- **Detecting command-and-control traffic (messaging APIs) from pods** — that needs runtime
+  traffic inspection, the job of Falco/Tetragon (see [`docs/scope.md`](docs/scope.md)). The posture
+  side is already covered by `TATAR-NET-001` and `TATAR-NET-002`.
+- **A `--non-interactive` flag** — the CLI has no prompt to switch off.
+- **README logo, "Why" bullets, competitor comparison** — cosmetic, or claims that would have to be
+  verified one by one. Can be reconsidered.
+
+---
+
 ## Release 2 (v2.0) — Depth & the audit deliverable 🎯
 
 Theme: **make it the tool a security auditor reaches for.**
@@ -427,6 +474,51 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 - **Release-ийн бүрэн бүтэн байдал** — гуравдагч этгээдийн Action-ууд commit SHA-гаар
   пиннэгдэж, Dependabot тэднийг хянагдсан хэвээр барина; тайлангийн файл `0600`-аар
   бичигдэнэ, зөвхөн `scan-result.json` биш.
+
+---
+
+## v1.0.6-ийн дараа — хийсэн, хүлээж буй, хойшилсон, татгалзсан
+
+**v1.0.6 гарсны дараа хийсэн**
+
+- **README хоёр файлд** — `README.md` (англи), `README.mn.md` (монгол), хоёулангийн дээд талд
+  "English · Монгол" мөртэй. Тест хоёр файлыг хоёуланг уншина: хэл сонгох мөр байх, флаг ба
+  гарчиг таарах, release badge, build жишээ, статусын мөр, багцын тоо файл бүрт зөв байх.
+- **Roadmap** — README-ийн "Numbers" хэсэг ба холбоосын мөр төлөвлөгдсөн (доорх Release 2).
+
+**Шийдвэр хүлээж буй, дараагийн release (v1.0.7)**
+
+1. **Нээлттэй 4 Dependabot PR** — #4 syft 0.24.3, #6 goreleaser-action 7.3.0, #8 docker/login-action
+   4.8.0, #9 golang 1.27-alpine. Дөрвөн нь бүгд release-ийн замд байдаг тул өөрсдийн commit-оор
+   гараар оруулж PR-ийг хаана, bot-оос merge хийхгүй: bot Contributors жагсаалтад орохгүй. Release
+   гаргаж байж л шалгагдана.
+2. **Release signing ба provenance (cosign)** — хийх үү, үгүй юу. Туршихад release хэрэгтэй.
+3. **Module Overview** — `doctor --controls` нь 33 canonical control, scanner тус бүрийн rule-ийн
+   тоо, ямар ч scanner шалгадаггүй control-уудыг `docs/coverage.md`-тэй ижил registry-ээс
+   хэвлэнэ. Жижиг, "тийм" гэхийг хүлээж байна.
+4. **OpenSSF Scorecard** — API token шаардсан шалгуурыг maintainer өөрөө ажиллуулна.
+5. **Tatar-Triage-тай харьцуулалт** — `CHANGELOG.md`, `CONTRIBUTORS.md`, workflow-уудыг зөв
+   харьцуулахад local clone хэрэгтэй.
+6. **Dependabot-ийн эрх** — `open-pull-requests-limit`-ийг багасгах, эсвэл release-ийн замын
+   package-уудыг `dependabot.yml`-аас хасах эсэх.
+
+**Хойшилсон**
+
+- **Image-ийн signature шалгалт** — шалгаж буй cluster дахь cosign гарын үсэггүй image-ийг
+  тэмдэглэх. Бодит дутагдал (`TATAR-IMG-004` зөвхөн зөвшөөрөөгүй registry-г барьдаг), гэхдээ ажил нь
+  5 дахь scanner-ийн хэмжээтэй: pin хийсэн хэрэгсэл, adapter, image олох, registry бичлэг, хоёр
+  хэлний баримт, CI. Доорх "5 дахь scanner adapter"-тай хамт хийнэ.
+
+**Татгалзсан, шалтгаантай**
+
+- **Image доторх web shell signature** — `eval(`, `<%` гэх мэт загвар жирийн framework, admin
+  panel дээр ч таардаг, signature-ийг байнга шинэчилнэ. Энэ бол malware илрүүлэлт, posture биш.
+- **Pod-оос гарах command-and-control траффик (мессежийн API) илрүүлэх** — runtime траффик
+  шалгах ажил, Falco/Tetragon-ийнх (харах: [`docs/scope.md`](docs/scope.md)). Posture тал нь
+  `TATAR-NET-001`, `TATAR-NET-002`-оор аль хэдийн хаагдсан.
+- **`--non-interactive` флаг** — CLI-д унтраах prompt байхгүй.
+- **README-ийн лого, "Why" bullet, өрсөлдөгчтэй харьцуулалт** — гоёл, эсвэл нэг бүрчлэн
+  баталгаажуулах шаардлагатай мэдэгдэл. Дахин авч үзэж болно.
 
 ---
 
