@@ -218,6 +218,64 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
 
 ---
 
+## From an outside review (December 2026) — what held up
+
+A reviewer read the whole repository and wrote fourteen findings. Each was checked against the code.
+What is true is listed here to be fixed; what is not is listed with the reason.
+
+**Fixed on the spot**
+
+- **Licence mismatch** — this file said "MIT-licensed" while `LICENSE` and the README say
+  Apache-2.0. Corrected in both languages.
+
+**True, to do (suggested order)**
+
+1. **Dedup key is too coarse** — it is `control | resource | namespace`, so two containers of one Pod
+   that both run as root become one finding. Add the container (or path / file:line) to the key and keep
+   the Pod → controller rollup as it is.
+2. **Kubescape's rules are fetched at scan time**, so pinning the binary does not pin what it checks.
+   Fetch the rule set once, hash it, record the hash in `tools.lock.yaml`, and have a `--rules-dir`-style
+   option use it. Extend `scripts/check-kubescape-rules.py` from names to severities and parameters.
+3. **Cosign is a stub** (`NoSignatureVerifier` verifies nothing). The `unverified` state should be
+   written into the output, not only printed to the console. Same work as the release-signing item above.
+4. **Upstream rule drift** — every mapped rule is already pinned by a test, but a rising count of
+   unmapped rules only prints. Make CI fail when it grows, and keep a rule-ID snapshot per scanner in the lock.
+5. **Risk multipliers are hand-picked** (`1.2 / 1.0 / 0.8`, production `1.5`, internet-facing `1.5`,
+   LOW cap `10`) and not calibrated. Calibrate on the Lab corpus, make them settable in
+   `.tatar-kuber.yaml`, and show heuristic controls apart from the score.
+6. **`verify-lab` counts, it does not attribute** — one scanner losing a control is hidden when another
+   covers it. Record each scanner's expected contribution and check it. The corpus format belongs to
+   the `tatar-kuber-lab` repository.
+7. **Windows is stated nowhere in the README** — CI builds and tests on Windows but `update` refuses
+   there. Say so plainly in the README, or add Windows assets to the catalogue.
+8. **Install paths use moving targets** — README shows `:latest` for Docker and `install.sh` from
+   `master`. Show a version tag or digest, and the checksum of `install.sh`.
+9. **No `--offline`, and the Trivy database download is undocumented** — `docs/security.md` records what
+   Kubescape, Popeye and Checkov contact, but not the Trivy DB. Document it, add a README line, then a
+   real `--offline` flag that uses a pre-fetched cache.
+10. **This roadmap is too large for the project** — 48 KB, with an operator, a dashboard, multi-cluster
+    and an MCP server. Split it into "Next 6 months" (below) and "Vision", and stop numbering Vision
+    items as releases.
+11. **Control count** — 33 controls is thin against the CIS benchmark. The CIS references already exist
+    per control (21 of them in the registry); the gap is checks, so the kube-bench adapter moves to the
+    front of the 5th-scanner item, and CIS mapping to the front of Release 2 rather than waiting for v2.
+12. **The engineering documents are Word first** — `.md` copies exist and are checked, but an edit to
+    the `.md` has to be redone in Word. Make Markdown the source and Word the export (pandoc).
+13. **One maintainer** — add five to ten `good first issue` tasks (for example `doctor --controls`,
+    checking the Mongolian control text, the docx/md work) and run OpenSSF Scorecard.
+
+**Not accurate**
+
+- "Nothing leaves the machine" — the README does not say this, and `docs/security.md` lists the
+  destinations each scanner contacts. The real gap is item 9.
+
+**Next 6 months (the short list)**
+
+kube-bench adapter · container-level dedup · Kubescape rules pinned · cosign with `unverified` in the
+output · CIS mapping · calibrated risk multipliers.
+
+---
+
 ## Release 2 (v2.0) — Depth & the audit deliverable 🎯
 
 Theme: **make it the tool a security auditor reaches for.**
@@ -288,7 +346,7 @@ Theme: **from point-in-time CLI to a living security posture service.**
 ## Beyond v3 — the bold vision
 
 - **The open-source KSPM layer** — the de-facto open layer that unifies K8s security scanners
-  into one canonical, explainable, bilingual posture. Free and MIT-licensed, in every release.
+  into one canonical, explainable, bilingual posture. Free and Apache-2.0-licensed, in every release.
 - **Compliance-as-evidence** — generate ISO 27001 / CIS / regulatory **evidence packs**
   (bilingual) straight from a scan — turning a scan into an audit artifact.
 - **Beyond Kubernetes** — extend the canonical model outward to cloud posture (CSPM) and IaC at
@@ -522,6 +580,67 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 
 ---
 
+## Гадны шүүмжээс (2026 оны 12-р сар) — юу нь үнэн болох нь батлагдсан
+
+Шүүмжлэгч репог бүтнээр нь уншиж арван дөрвөн санаа бичсэн. Тус бүрийг кодтой тулгасан. Үнэн нь
+засахаар энд жагсав; үнэн биш нь шалтгаантай жагсав.
+
+**Тэр дор нь засав**
+
+- **Лицензийн зөрүү** — энэ файлд "MIT" гэж байсан бол `LICENSE`, README хоёр Apache-2.0. Хоёр
+  хэлэнд засав.
+
+**Үнэн, хийх (санал болгож буй дараалал)**
+
+1. **Dedup түлхүүр хэт бүдүүн** — `control | resource | namespace` тул нэг Pod-ын хоёр container
+   хоёулаа root байвал нэг finding болдог. Түлхүүрт container (эсвэл path / file:line) нэмж, Pod →
+   controller rollup-ийг хэвээр үлдээнэ.
+2. **Kubescape-ийн дүрэм scan хийх үедээ татагддаг** тул binary-г пиннэх нь шалгах зүйлийг
+   пиннэхгүй. Дүрмийн санг нэг удаа татаж, hash хийж, `tools.lock.yaml`-д бичиж, `--rules-dir`
+   төрлийн сонголтоор ашиглана. `scripts/check-kubescape-rules.py`-г нэрээс severity, параметр хүртэл
+   өргөтгөнө.
+3. **Cosign бол stub** (`NoSignatureVerifier` юу ч шалгахгүй). `unverified` төлөв нь консолд
+   биш, гаралтад бичигдэх ёстой. Дээрх release-signing ажилтай нэг.
+4. **Upstream rule өөрчлөлт** — зураглагдсан rule бүр тестээр пиннэгдсэн, гэхдээ зураглагдаагүй
+   rule-ийн тоо өсөхөд зөвхөн хэвлэгддэг. Өсвөл CI унадаг болгож, scanner бүрийн rule ID-ийн
+   snapshot-ийг lock-д хадгална.
+5. **Эрсдэлийн multiplier-ууд гараар сонгосон** (`1.2 / 1.0 / 0.8`, production `1.5`, internet-д
+   нээлттэй `1.5`, LOW cap `10`), калибровк хийгээгүй. Lab corpus дээр калибровк хийж,
+   `.tatar-kuber.yaml`-аас тохируулдаг болгож, heuristic control-уудыг оноогоос тусад нь харуулна.
+6. **`verify-lab` тоолдог, хамааруулдаггүй** — нэг scanner control алдахад нөгөө нь хаасан бол
+   харагдахгүй. Scanner бүрийн хүлээгдэх хувь нэмрийг бичиж шалгана. Corpus-ийн формат
+   `tatar-kuber-lab` репод хамаарна.
+7. **Windows-ийн тухай README-д огт байхгүй** — CI Windows дээр build/test хийдэг, `update` үүнд
+   татгалздаг. README-д ил бичих, эсвэл каталогт Windows asset нэмнэ.
+8. **Суулгах замууд хөдөлдөг зорилт ашиглаж байна** — README-д Docker `:latest`, `install.sh` нь
+   `master`-ээс. Хувилбарын tag эсвэл digest, `install.sh`-ийн checksum-ыг үзүүлнэ.
+9. **`--offline` байхгүй, Trivy DB-ийн таталт баримтжаагүй** — `docs/security.md` нь Kubescape,
+   Popeye, Checkov-ийн хандалтыг бичсэн ч Trivy DB-г бичээгүй. Баримтжуулж, README-д нэг мөр нэмж,
+   дараа нь урьдчилан татсан кэш ашигладаг жинхэнэ `--offline` флаг хийнэ.
+10. **Энэ roadmap төсөлдөө хэт том** — 48 KB, дотор нь operator, dashboard, multi-cluster, MCP
+    server. "Next 6 months" (доор) ба "Vision" гэж хуваагаад, Vision-ийг release гэж дугаарлахаа
+    болино.
+11. **Control-ийн тоо** — 33 control нь CIS benchmark-тай харьцуулахад бага. Control бүрийн CIS
+    лавлагаа аль хэдийн бий (registry-д 21); дутуу нь шалгалт, тиймээс kube-bench adapter нь
+    5 дахь scanner-ийн жагсаалтын тэргүүнд, CIS зураглал нь v2-ыг хүлээлгүй Release 2-ын эхэнд.
+12. **Engineering баримтууд Word-ээс эхэлдэг** — `.md` хуулбар байгаа бөгөөд шалгагддаг, гэхдээ
+    `.md`-д хийсэн засварыг Word-д дахин хийх ёстой. Markdown-ыг эх, Word-ыг export болгоно
+    (pandoc).
+13. **Ганц maintainer** — `good first issue` шошготой 5-10 ажил (жишээ нь `doctor --controls`,
+    control-ийн монгол текст шалгах, docx/md ажил) нэмж, OpenSSF Scorecard-ыг ажиллуулна.
+
+**Үнэн биш**
+
+- "Nothing leaves the machine" — README ингэж хэлээгүй, `docs/security.md` scanner бүрийн хандах
+  хаягийг жагсаасан. Бодит дутагдал нь 9-р зүйл.
+
+**Next 6 months (товч жагсаалт)**
+
+kube-bench adapter · container түвшний dedup · Kubescape-ийн дүрмийг пиннэх · гаралтад `unverified`
+гарах cosign · CIS зураглал · калибровк хийсэн эрсдэлийн multiplier.
+
+---
+
 ## Release 2 (v2.0) — Гүн ба аудитын deliverable 🎯
 
 Сэдэв: **аудиторын гар татдаг багаж болгох.**
@@ -592,7 +711,7 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 
 - **Нээлттэй эхийн KSPM давхарга** — K8s аюулгүй байдлын scanner-уудыг нэг canonical,
   тайлбарлагдах, хоёр хэлт posture болгон нэгтгэдэг de-facto нээлттэй давхарга. Release бүр
-  үнэгүй, MIT лицензтэй.
+  үнэгүй, Apache-2.0 лицензтэй.
 - **Compliance-as-evidence** — scan-аас шууд ISO 27001 / CIS / зохицуулалтын **нотолгооны багц**
   (хоёр хэлт) гаргах — scan-ыг аудитын баримт болгох.
 - **Kubernetes-ээс цааш** — canonical загварыг cloud posture (CSPM), IaC руу өргөтгөх, "олон
