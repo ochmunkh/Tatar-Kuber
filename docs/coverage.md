@@ -22,13 +22,13 @@ issue several ways.
 | Checked by at least one scanner | **32** |
 | **Not checked** (no rule mapped) | **1** |
 | Heuristic (context-dependent, lower confidence) | 2 |
-| Registry schema / last updated | 1.0 / 2026-11-11 |
+| Registry schema / last updated | 1.0 / 2026-12-16 |
 
 | Scanner | Controls it can reach | Rule IDs mapped |
 |---|---:|---:|
 | trivy | 19 | 25 |
 | kubescape | 24 | 35 |
-| checkov | 19 | 28 |
+| checkov | 20 | 35 |
 | popeye | 10 | 15 |
 
 ## Not checked
@@ -54,7 +54,7 @@ Each cell is the number of scanner rule IDs mapped to that control.
 | `TATAR-CON-005` | Host PID namespace shared | HIGH | 1 | 1 | 1 | — |
 | `TATAR-CON-006` | Host network enabled | HIGH | 1 | 1 | 1 | — |
 | `TATAR-CON-007` | Host filesystem mounted (hostPath) | HIGH | 1 | 1 | — | — |
-| `TATAR-CON-008` | Missing securityContext | MEDIUM | 1 | 1 | 1 | — |
+| `TATAR-CON-008` | Missing securityContext | MEDIUM | 1 | 1 | 2 | — |
 | `TATAR-CON-009` | Read-only root filesystem disabled | MEDIUM | 1 | 1 | 1 | — |
 | `TATAR-CON-010` | Missing CPU/memory limits | LOW | 4 | 3 | 4 | 2 |
 | `TATAR-CON-011` | Default seccomp profile not set | MEDIUM | 2 | 1 | 1 | — |
@@ -65,9 +65,9 @@ Each cell is the number of scanner rule IDs mapped to that control.
 |---|---|---|---:|---:|---:|---:|
 | `TATAR-RBAC-001` | cluster-admin binding overuse | CRITICAL | — | 3 | — | — |
 | `TATAR-RBAC-002` | Wildcard permissions in role | HIGH | — | 1 | 1 | — |
-| `TATAR-RBAC-003` | Excessive / risky permissions *(heuristic)* | HIGH | — | 8 | 4 | — |
+| `TATAR-RBAC-003` | Excessive / risky permissions *(heuristic)* | HIGH | — | 8 | 9 | — |
 | `TATAR-RBAC-004` | Anonymous / unauthenticated access | HIGH | — | 1 | — | — |
-| `TATAR-RBAC-005` | Default service account in use | MEDIUM | — | — | — | 1 |
+| `TATAR-RBAC-005` | Default service account in use | MEDIUM | — | — | 1 | 1 |
 
 ### Network Security
 

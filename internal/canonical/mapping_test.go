@@ -193,6 +193,7 @@ func TestCheckovMappingsMatchUpstreamMeaning(t *testing.T) {
 		{"CKV_K8S_25", `Minimize the admission of containers with added capability`, "TATAR-CON-004"},
 		{"CKV_K8S_28", `Minimize the admission of containers with the NET_RAW capability`, "TATAR-CON-004"},
 		{"CKV_K8S_29", `Apply security context to your pods and containers`, "TATAR-CON-008"},
+		{"CKV_K8S_30", `Apply security context to your containers`, "TATAR-CON-008"},
 		{"CKV_K8S_31", `Ensure that the seccomp profile is set to docker/default or runtime/default`, "TATAR-CON-011"},
 		{"CKV_K8S_35", `Prefer using secrets as files over secrets as environment variables`, "TATAR-SEC-001"},
 		{"CKV_K8S_37", `Minimize the admission of containers with capabilities assigned`, "TATAR-CON-004"},
@@ -203,6 +204,12 @@ func TestCheckovMappingsMatchUpstreamMeaning(t *testing.T) {
 		{"CKV_K8S_156", `Minimize ClusterRoles that grant permissions to approve CertificateSigningRequests`, "TATAR-RBAC-003"},
 		{"CKV_K8S_157", `Minimize Roles and ClusterRoles that grant permissions to bind RoleBindings or ClusterRoleBindings`, "TATAR-RBAC-003"},
 		{"CKV_K8S_158", `Minimize Roles and ClusterRoles that grant permissions to escalate Roles or ClusterRoles`, "TATAR-RBAC-003"},
+		{"CKV_K8S_42", `Ensure that default service accounts are not actively used`, "TATAR-RBAC-005"},
+		{"CKV2_K8S_1", `RoleBinding should not allow privilege escalation to a ServiceAccount or Node on other RoleBinding`, "TATAR-RBAC-003"},
+		{"CKV2_K8S_2", "Granting `create` permissions to `nodes/proxy` or `pods/exec` sub resources allows potential privilege escalation", "TATAR-RBAC-003"},
+		{"CKV2_K8S_3", "No ServiceAccount/Node should have `impersonate` permissions for groups/users/service-accounts", "TATAR-RBAC-003"},
+		{"CKV2_K8S_4", "ServiceAccounts and nodes that can modify services/status may set the `status.loadBalancer.ingress.ip` field to exploit the unfixed CVE-2020-8554 and launch MiTM attacks against the cluster.", "TATAR-RBAC-003"},
+		{"CKV2_K8S_5", `No ServiceAccount/Node should be able to read all secrets`, "TATAR-RBAC-003"},
 		{"CKV2_K8S_6", `Minimize the admission of pods which lack an associated NetworkPolicy`, "TATAR-NET-001"},
 	}
 	for _, w := range want {

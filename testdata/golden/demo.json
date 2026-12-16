@@ -32,19 +32,12 @@
         "status": "ingested",
         "version": "3.2.10",
         "raw_bytes": 41403,
-        "findings": 89,
+        "findings": 98,
         "unmapped_rules": [
-          "CKV2_K8S_1",
-          "CKV2_K8S_2",
-          "CKV2_K8S_3",
-          "CKV2_K8S_4",
-          "CKV2_K8S_5",
-          "CKV_K8S_30",
           "CKV_K8S_40",
-          "CKV_K8S_42",
           "CKV_K8S_43"
         ],
-        "unmapped_count": 19
+        "unmapped_count": 10
       },
       {
         "scanner": "popeye",
@@ -62,7 +55,7 @@
     },
     "started_at": "",
     "finished_at": "",
-    "result_hash": "sha256:c887c5d96de4e6df3f92691840c967e212515219213f4f225e50f6862c597b6a",
+    "result_hash": "sha256:5608e8d777f149d3bca12904ce87b7a99bbc149ac750b76b027d2972dd96230b",
     "inventory": {
       "ClusterRoles": 27,
       "Deployments": 31,
@@ -76,18 +69,18 @@
   "summary": {
     "counts": {
       "CRITICAL": 2,
-      "HIGH": 18,
+      "HIGH": 19,
       "INFO": 2,
       "LOW": 19,
-      "MEDIUM": 34
+      "MEDIUM": 35
     },
     "blind_shot": 0,
     "risk_score": 19,
     "risk_band": "Critical",
-    "total_findings": 75,
+    "total_findings": 77,
     "risk_breakdown": {
-      "total_penalty": 427.4,
-      "high_penalty": 417.4,
+      "total_penalty": 438,
+      "high_penalty": 428,
       "low_penalty_raw": 34.2,
       "low_penalty_capped": 10,
       "low_pool_cap": 10,
@@ -100,7 +93,7 @@
           "resource": "deployment/api",
           "severity": "CRITICAL",
           "contribution": 18,
-          "share": 4
+          "share": 3.9
         },
         {
           "id": "TK-099acce09622",
@@ -108,7 +101,7 @@
           "resource": "deployment/root-app",
           "severity": "HIGH",
           "contribution": 12.6,
-          "share": 2.8
+          "share": 2.7
         },
         {
           "id": "TK-136338cfcb62",
@@ -116,7 +109,7 @@
           "resource": "deployment/root-app",
           "severity": "HIGH",
           "contribution": 12.6,
-          "share": 2.8
+          "share": 2.7
         },
         {
           "id": "TK-31cdabe90e87",
@@ -124,7 +117,7 @@
           "resource": "deployment/privileged-app",
           "severity": "HIGH",
           "contribution": 12.6,
-          "share": 2.8
+          "share": 2.7
         },
         {
           "id": "TK-3d236fda3600",
@@ -132,7 +125,7 @@
           "resource": "deployment/host-ns-app",
           "severity": "HIGH",
           "contribution": 12.6,
-          "share": 2.8
+          "share": 2.7
         }
       ]
     }
@@ -1116,6 +1109,64 @@
       ]
     },
     {
+      "id": "TK-1c2f184a6dd1",
+      "canonical_control": "TATAR-RBAC-003",
+      "resource": "clusterrolebinding/too-powerful-binding",
+      "namespace": "default",
+      "type": "rbac",
+      "category": "RBAC \u0026 Authorization",
+      "severity": "HIGH",
+      "original_severity": "HIGH",
+      "title": "Excessive / risky permissions",
+      "description": "A role grants risky permissions such as reading secrets, pods/exec, or escalate/bind.",
+      "evidence": [
+        {
+          "scanner": "checkov",
+          "path": "/lab/broken/wildcard-rbac.yaml:11-22"
+        }
+      ],
+      "remediation": "Clean up permissions using least-privilege.",
+      "found_by": [
+        "checkov"
+      ],
+      "confidence": "MEDIUM",
+      "confidence_reason": "single-scanner-heuristic",
+      "blind_shot": false,
+      "risk_contribution": 7,
+      "risk_factors": {
+        "base_weight": 7,
+        "asset_context": 1,
+        "exposure": 1,
+        "confidence": 1,
+        "contribution": 7
+      },
+      "status": "OPEN",
+      "first_seen": "",
+      "last_seen": "",
+      "raw_refs": [
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV2_K8S_1"
+        },
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV2_K8S_2"
+        },
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV2_K8S_3"
+        },
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV2_K8S_4"
+        },
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV2_K8S_5"
+        }
+      ]
+    },
+    {
       "id": "TK-082fb33745e9",
       "canonical_control": "TATAR-CON-009",
       "resource": "deployment/privileged-app",
@@ -1238,6 +1289,10 @@
         {
           "scanner": "checkov",
           "rule_id": "CKV_K8S_29"
+        },
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV_K8S_30"
         }
       ]
     },
@@ -1378,6 +1433,10 @@
         {
           "scanner": "checkov",
           "rule_id": "CKV_K8S_29"
+        },
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV_K8S_30"
         }
       ]
     },
@@ -1996,6 +2055,10 @@
         {
           "scanner": "checkov",
           "rule_id": "CKV_K8S_29"
+        },
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV_K8S_30"
         }
       ]
     },
@@ -2486,6 +2549,48 @@
         {
           "scanner": "checkov",
           "rule_id": "CKV2_K8S_6"
+        }
+      ]
+    },
+    {
+      "id": "TK-689c34567fbb",
+      "canonical_control": "TATAR-RBAC-005",
+      "resource": "clusterrolebinding/too-powerful-binding",
+      "namespace": "default",
+      "type": "rbac",
+      "category": "RBAC \u0026 Authorization",
+      "severity": "MEDIUM",
+      "original_severity": "MEDIUM",
+      "title": "Default service account in use",
+      "description": "The default service account is in use where a dedicated one should be.",
+      "evidence": [
+        {
+          "scanner": "checkov",
+          "path": "/lab/broken/wildcard-rbac.yaml:11-22"
+        }
+      ],
+      "remediation": "Create a dedicated least-privilege SA per workload.",
+      "found_by": [
+        "checkov"
+      ],
+      "confidence": "HIGH",
+      "confidence_reason": "single-scanner",
+      "blind_shot": false,
+      "risk_contribution": 3.6,
+      "risk_factors": {
+        "base_weight": 3,
+        "asset_context": 1,
+        "exposure": 1,
+        "confidence": 1.2,
+        "contribution": 3.6
+      },
+      "status": "OPEN",
+      "first_seen": "",
+      "last_seen": "",
+      "raw_refs": [
+        {
+          "scanner": "checkov",
+          "rule_id": "CKV_K8S_42"
         }
       ]
     },

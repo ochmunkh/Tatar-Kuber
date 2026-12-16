@@ -20,8 +20,8 @@ import (
 // зэрэг аль нэг нь өөрчлөгдвөл энэ тест унаж, `last_updated`-ыг шинэчлэхийг
 // шаардана.
 const (
-	registryDigest      = "205b20310a3b6b07374912009499ea0e7c79f858511cefa23f6574bd7dab648c"
-	registryLastUpdated = "2026-11-11"
+	registryDigest      = "9ce1ade0ab85d0d001db46c6e50a6839df0d69a13340b5421cc0cc6f2fb35b2c"
+	registryLastUpdated = "2026-12-16"
 )
 
 func TestRegistryLastUpdatedTracksContent(t *testing.T) {
