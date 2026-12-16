@@ -238,8 +238,9 @@ What is true is listed here to be fixed; what is not is listed with the reason.
    option use it. Extend `scripts/check-kubescape-rules.py` from names to severities and parameters.
 3. **Cosign is a stub** (`NoSignatureVerifier` verifies nothing). The `unverified` state should be
    written into the output, not only printed to the console. Same work as the release-signing item above.
-4. **Upstream rule drift** — every mapped rule is already pinned by a test, but a rising count of
-   unmapped rules only prints. Make CI fail when it grows, and keep a rule-ID snapshot per scanner in the lock.
+4. **Upstream rule drift** — ✅ done. A rule that is neither mapped nor listed (with a reason) in
+   `schema/unmapped-baseline.json` now fails `go test` and the daily `static-scan` / `real-cluster`
+   workflows (`scripts/check-unmapped.py`). Still open: a rule-ID snapshot per scanner in the lock.
 5. **Risk multipliers are hand-picked** (`1.2 / 1.0 / 0.8`, production `1.5`, internet-facing `1.5`,
    LOW cap `10`) and not calibrated. Calibrate on the Lab corpus, make them settable in
    `.tatar-kuber.yaml`, and show heuristic controls apart from the score.
@@ -601,9 +602,10 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
    өргөтгөнө.
 3. **Cosign бол stub** (`NoSignatureVerifier` юу ч шалгахгүй). `unverified` төлөв нь консолд
    биш, гаралтад бичигдэх ёстой. Дээрх release-signing ажилтай нэг.
-4. **Upstream rule өөрчлөлт** — зураглагдсан rule бүр тестээр пиннэгдсэн, гэхдээ зураглагдаагүй
-   rule-ийн тоо өсөхөд зөвхөн хэвлэгддэг. Өсвөл CI унадаг болгож, scanner бүрийн rule ID-ийн
-   snapshot-ийг lock-д хадгална.
+4. **Upstream rule өөрчлөлт** — ✅ хийгдсэн. `schema/unmapped-baseline.json`-д (шалтгаантай)
+   бүртгээгүй, зураглаагүй rule гарвал `go test` болон өдөр бүрийн `static-scan` / `real-cluster`
+   workflow унана (`scripts/check-unmapped.py`). Нээлттэй үлдсэн нь: scanner бүрийн rule ID-ийн
+   snapshot-ийг lock-д хадгалах.
 5. **Эрсдэлийн multiplier-ууд гараар сонгосон** (`1.2 / 1.0 / 0.8`, production `1.5`, internet-д
    нээлттэй `1.5`, LOW cap `10`), калибровк хийгээгүй. Lab corpus дээр калибровк хийж,
    `.tatar-kuber.yaml`-аас тохируулдаг болгож, heuristic control-уудыг оноогоос тусад нь харуулна.

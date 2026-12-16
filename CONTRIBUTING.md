@@ -153,6 +153,23 @@ which is which and what a v2 would have to do; `compat_test.go` freezes every
 tatar-kuber verify-lab --input scan-result.json --expected expected-findings.json
 ```
 
+### Unmapped rules fail the build
+
+A scanner that renames or renumbers a rule makes the old mapping stop matching, and the finding
+quietly leaves the report. So a rule that has **no canonical control** must be listed, with a reason,
+in [`schema/unmapped-baseline.json`](schema/unmapped-baseline.json); one that is neither mapped nor
+listed fails:
+
+- `go test ./...` runs the scanner output committed to the repository through the pipeline
+  (`TestCommittedScannerOutputHasNoUnexpectedUnmappedRules`);
+- the daily `static-scan` and `real-cluster` workflows run
+  [`scripts/check-unmapped.py`](scripts/check-unmapped.py) on live scanner output, which is where an
+  upstream rename actually appears.
+
+When it fails, either map the rule in `schema/canonical-controls.yaml` (the usual answer) or, once you
+have decided it should stay unmapped, add it to the baseline with the reason. A rule that later gets
+mapped must be removed from the baseline (`TestUnmappedBaselineIsClean`).
+
 ### The golden corpus
 
 `testdata/golden/demo.json` freezes the full pipeline output for the real scanner output in
@@ -246,6 +263,9 @@ Open an issue using the templates in `.github/ISSUE_TEMPLATE/`.
 **Хувь нэмэр оруулах гол чиглэлүүд:**
 - **canonical-controls.yaml** — буруу зураглал засах, зураглагдаагүй rule хамрах,
   дутуу control нэмэх. *Хамгийн сайн эхлэл.*
+  Зураглагдаагүй rule бүр `schema/unmapped-baseline.json`-д шалтгаантай бүртгэлтэй байх ёстой,
+  эс бөгөөс `go test` болон өдөр бүрийн workflow унана (scanner rule-ээ нэрлэж солиход илрүүлэлт
+  чимээгүй алдагдахаас сэргийлнэ).
 - **Тайлан сайжруулах** — аудиторын үйлчлүүлэгчдээ өгдөг бодит зүйл.
 - **5 дахь scanner adapter** — хүлээн авна, гэхдээ зардлыг нь мэдсэн байх:
   adapter бол нэг удаагийн PR, зураглал бол **байнгын үүрэг**.

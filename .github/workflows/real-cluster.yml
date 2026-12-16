@@ -107,6 +107,11 @@ jobs:
           name: live-scan-report
           path: out/
 
+      # Live scanner-ийн гаралт дахь зураглалгүй rule. Scanner rule-ээ нэрлэж
+      # солиход илрүүлэлт чимээгүй буурдаг тул baseline-д байхгүй шинэ rule унагана.
+      - name: Fail on unmapped rules that are not in the baseline
+        run: python3 scripts/check-unmapped.py out/scan-result.json schema/unmapped-baseline.json
+
       # SCANNER ТУС БҮРИЙГ шалгана. v1.0.0-д "нийт ≥1" гэсэн сул шалгалт байсан тул
       # Trivy/Popeye 0 finding өгч байхад (AVD ID формат, --report summary) CI ногоон байсан.
       - name: Assert EVERY available scanner produced findings

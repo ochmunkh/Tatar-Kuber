@@ -1,0 +1,29 @@
+{
+  "trivy": {
+    "KSV-0020": "runs with a low UID (<10000): no canonical control for UID ranges",
+    "KSV-0021": "runs with a low GID (<10000): no canonical control for GID ranges",
+    "KSV-0110": "workload in the default namespace: no canonical control"
+  },
+  "kubescape": {
+    "C-0054": "cluster internal networking: no canonical control",
+    "C-0055": "Linux hardening (seccomp/AppArmor/SELinux set): no canonical control",
+    "C-0079": "a single CVE: not a posture control"
+  },
+  "checkov": {
+    "CKV2_K8S_1": "unmapped when this baseline was introduced; no mapping decision recorded yet (graph check)",
+    "CKV2_K8S_2": "unmapped when this baseline was introduced; no mapping decision recorded yet (graph check)",
+    "CKV2_K8S_3": "unmapped when this baseline was introduced; no mapping decision recorded yet (graph check)",
+    "CKV2_K8S_4": "unmapped when this baseline was introduced; no mapping decision recorded yet (graph check)",
+    "CKV2_K8S_5": "unmapped when this baseline was introduced; no mapping decision recorded yet (graph check)",
+    "CKV_K8S_18": "hostIPC: no canonical control",
+    "CKV_K8S_21": "default namespace: no canonical control",
+    "CKV_K8S_27": "docker socket mount: needs its own critical control",
+    "CKV_K8S_30": "unmapped when this baseline was introduced; no mapping decision recorded yet",
+    "CKV_K8S_40": "high UID: no canonical control",
+    "CKV_K8S_42": "unmapped when this baseline was introduced; no mapping decision recorded yet",
+    "CKV_K8S_43": "image digest: a tag without a digest is not :latest; mapping it produced false positives in v1.0.1"
+  },
+  "popeye": {
+    "POP-206": "no canonical control for this sanitizer code yet"
+  }
+}

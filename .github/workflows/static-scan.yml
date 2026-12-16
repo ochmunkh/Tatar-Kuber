@@ -118,11 +118,14 @@ jobs:
           fi
           exit $FAIL
 
-      # Зураглалгүй rule-уудыг ил гаргана (унагахгүй) — coverage-ийн ажлын дараалал.
-      - name: Report unmapped rules (informational)
+      # Зураглалгүй rule-ууд. Өмнө нь зөвхөн хэвлэдэг байсан тул scanner rule-ээ
+      # нэрлэж солиход илрүүлэлт чимээгүй буурч, build ногоон хэвээр байв. Одоо
+      # schema/unmapped-baseline.json-д байхгүй шинэ rule гарвал унана.
+      - name: Fail on unmapped rules that are not in the baseline
         run: |
           jq -r '.metadata.scanner_runs[] | select((.unmapped_count // 0) > 0)
                  | "\(.scanner): \(.unmapped_count) илрүүлэлт, \(.unmapped_rules | length) rule\n  \(.unmapped_rules | join(", "))"' out/scan-result.json
+          python3 scripts/check-unmapped.py out/scan-result.json schema/unmapped-baseline.json
 # workflow-registration: repo re-created 2026-09-08
 
   # ПИННЭСЭН хувилбарыг бодитоор ажиллуулна.
