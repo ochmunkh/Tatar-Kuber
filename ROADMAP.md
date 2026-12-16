@@ -180,13 +180,32 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
   headings must match, and the release badge, build example, status line and package count are
   checked in each.
 - **Roadmap** — the README "Numbers" section and link row planned (Release 2 below).
+- **Unmapped rules fail the build** — `schema/unmapped-baseline.json` lists the rules that are
+  deliberately unmapped, each with a reason; one that is neither mapped nor listed fails `go test` and
+  the daily `static-scan` / `real-cluster` workflows (`scripts/check-unmapped.py`).
+- **Seven Checkov rules mapped** (unreleased, a behaviour change for v1.0.7) — `CKV_K8S_30` →
+  `TATAR-CON-008`, `CKV_K8S_42` → `TATAR-RBAC-005`, `CKV2_K8S_1…5` → `TATAR-RBAC-003`. Each title was
+  read from real Checkov output. On the demo corpus this adds two findings on
+  `clusterrolebinding/too-powerful-binding` (RBAC-003, RBAC-005); the score and every existing finding ID
+  are unchanged. Release notes must say so.
 
 **Waiting for a decision, next release (v1.0.7)**
 
-1. **Four open Dependabot PRs** — #4 syft 0.24.3, #6 goreleaser-action 7.3.0, #8 docker/login-action
-   4.8.0, #9 golang 1.27-alpine. All four sit on the release path, so they are applied by hand in our
-   own commit and the PRs closed, never merged from the bot: the bot stays out of the Contributors
-   list. They can only be verified by cutting the release.
+1. **Seven open Dependabot PRs** — reviewed 2026-12-16, all checks green, none merged. The changes are
+   applied by hand in our own commit and the PRs closed, never merged from the bot: the bot stays out
+   of the Contributors list.
+   - *Low risk:* #13 distroless/static digest refresh; #4 syft, a patch within 0.24.x.
+   - *Medium, exercised by CI:* #14 `actions/checkout` 4 → 7.0.1 (15 uses) and #12 `actions/upload-artifact`
+     4 → 7.0.2 (3 uses). Both are major jumps; nothing here downloads artifacts, so the v4/v7 format
+     break does not apply.
+   - *Medium, only the release proves it:* #6 `goreleaser-action` 6 → 7.3.0, #8 `docker/login-action`
+     3 → 4.8.0, #9 builder image `golang` 1.25 → 1.27 (`go.mod` says `go 1.22`, toolchain 1.25.13).
+   - The bot changed the SHA but not the human comment on #4, #6 and #8 (`# v3 (v3.6.0)` next to a v4
+     commit): fix the comments when applying them.
+   - **Open issue #15** (opened by the drift workflow): Trivy pinned 0.76.1, upstream 0.77.0 — a minor
+     step, where rule IDs can change; Checkov and Kubescape are patch releases behind. Moving a pin means
+     re-reading the checksums from the new release's own checksum file and re-running the rule checks
+     (`scripts/check-trivy-rules.py`, the mapping tests) first.
 2. **Release signing and provenance (cosign)** — yes or no. Needs a release to test.
 3. **Module Overview** — `doctor --controls` prints the 33 canonical controls, the rule count per
    scanner and what no scanner checks, from the same registry as `docs/coverage.md`. Small, waiting
@@ -269,6 +288,13 @@ What is true is listed here to be fixed; what is not is listed with the reason.
 
 - "Nothing leaves the machine" — the README does not say this, and `docs/security.md` lists the
   destinations each scanner contacts. The real gap is item 9.
+
+**Low: a flaky step in `real-cluster`**
+
+- The run of 2026-12-15 failed because `helm/kind-action` downloaded `kubectl` and got an XML error
+  page from the download server instead of the binary (`kubectl: line 1: syntax error`); the next runs
+  passed. `kind` itself is checksum-verified by the action, `kubectl` is not. Options: retry the step,
+  or check `kubectl version --client` right after it and fail with a clear message.
 
 **Next 6 months (the short list)**
 
@@ -544,13 +570,34 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
   "English · Монгол" мөртэй. Тест хоёр файлыг хоёуланг уншина: хэл сонгох мөр байх, флаг ба
   гарчиг таарах, release badge, build жишээ, статусын мөр, багцын тоо файл бүрт зөв байх.
 - **Roadmap** — README-ийн "Numbers" хэсэг ба холбоосын мөр төлөвлөгдсөн (доорх Release 2).
+- **Зураглаагүй rule build унагадаг боллоо** — `schema/unmapped-baseline.json` нь зориуд
+  зураглаагүй rule-уудыг шалтгаантай нь жагсаана; зураглаагүй мөртөө жагсаалтад ч байхгүй rule
+  `go test` болон өдөр бүрийн `static-scan` / `real-cluster` workflow-г унагана
+  (`scripts/check-unmapped.py`).
+- **Checkov-ийн 7 rule зураглагдсан** (release хийгдээгүй, v1.0.7-ийн зан төлөвийн өөрчлөлт) —
+  `CKV_K8S_30` → `TATAR-CON-008`, `CKV_K8S_42` → `TATAR-RBAC-005`, `CKV2_K8S_1…5` → `TATAR-RBAC-003`.
+  Гарчиг бүрийг Checkov-ийн бодит гаралтаас уншсан. Demo corpus дээр `clusterrolebinding/too-powerful-binding`
+  дээр 2 finding нэмэгдэнэ (RBAC-003, RBAC-005); оноо болон одоо байгаа finding бүрийн ID өөрчлөгдөөгүй.
+  Release note-д заавал бичнэ.
 
 **Шийдвэр хүлээж буй, дараагийн release (v1.0.7)**
 
-1. **Нээлттэй 4 Dependabot PR** — #4 syft 0.24.3, #6 goreleaser-action 7.3.0, #8 docker/login-action
-   4.8.0, #9 golang 1.27-alpine. Дөрвөн нь бүгд release-ийн замд байдаг тул өөрсдийн commit-оор
-   гараар оруулж PR-ийг хаана, bot-оос merge хийхгүй: bot Contributors жагсаалтад орохгүй. Release
-   гаргаж байж л шалгагдана.
+1. **Нээлттэй 7 Dependabot PR** — 2026-12-16-нд хянасан, бүх шалгалт ногоон, нэгийг ч merge хийгээгүй.
+   Өөрчлөлтийг өөрсдийн commit-оор гараар оруулж PR-ийг хаана, bot-оос merge хийхгүй: bot Contributors
+   жагсаалтад орохгүй.
+   - *Бага эрсдэлтэй:* #13 distroless/static digest шинэчлэл; #4 syft, 0.24.x доторх patch.
+   - *Дунд, CI шалгадаг:* #14 `actions/checkout` 4 → 7.0.1 (15 удаа), #12 `actions/upload-artifact`
+     4 → 7.0.2 (3 удаа). Хоёулаа major шилжилт; бид artifact татдаггүй тул v4/v7 форматын зөрүү
+     хамаарахгүй.
+   - *Дунд, зөвхөн release л баталгаажуулна:* #6 `goreleaser-action` 6 → 7.3.0, #8
+     `docker/login-action` 3 → 4.8.0, #9 builder image `golang` 1.25 → 1.27 (`go.mod`: `go 1.22`,
+     toolchain 1.25.13).
+   - #4, #6, #8 дээр bot SHA-г солиод хүний бичсэн тайлбарыг (`# v3 (v3.6.0)`, гэтэл commit нь v4)
+     солиогүй: оруулахдаа тайлбарыг засна.
+   - **Нээлттэй issue #15** (drift workflow нээсэн): Trivy pin 0.76.1, upstream 0.77.0 — minor, rule ID
+     өөрчлөгдөж болох алхам; Checkov, Kubescape нь patch-аар хоцорсон. Pin зөөхдөө шинэ release-ийн
+     өөрийн checksum файлаас дахин уншиж, эхлээд rule шалгалтуудыг (`scripts/check-trivy-rules.py`,
+     mapping тест) дахин ажиллуулна.
 2. **Release signing ба provenance (cosign)** — хийх үү, үгүй юу. Туршихад release хэрэгтэй.
 3. **Module Overview** — `doctor --controls` нь 33 canonical control, scanner тус бүрийн rule-ийн
    тоо, ямар ч scanner шалгадаггүй control-уудыг `docs/coverage.md`-тэй ижил registry-ээс
@@ -635,6 +682,13 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 
 - "Nothing leaves the machine" — README ингэж хэлээгүй, `docs/security.md` scanner бүрийн хандах
   хаягийг жагсаасан. Бодит дутагдал нь 9-р зүйл.
+
+**Бага: `real-cluster` дахь тогтворгүй алхам**
+
+- 2026-12-15-ны ажиллалт унасан нь `helm/kind-action` `kubectl` татахад binary-ийн оронд татах серверийн
+  XML алдааны хуудас ирсэнтэй холбоотой (`kubectl: line 1: syntax error`); дараагийн ажиллалтууд
+  амжилттай. `kind`-ийг action checksum-аар шалгадаг, `kubectl`-ийг шалгадаггүй. Хувилбар: алхмыг
+  дахин оролдох, эсвэл дараа нь `kubectl version --client` шалгаж тодорхой алдаагаар унагах.
 
 **Next 6 months (товч жагсаалт)**
 
