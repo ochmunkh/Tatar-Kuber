@@ -36,10 +36,36 @@ jobs:
       - name: Build tatar-kuber
         run: go build -o tatar-kuber ./cmd/tatar-kuber
 
+      # kind-action downloads `kubectl` itself and does not verify it. On 2026-12-15 the
+      # download server answered with an XML error page instead of the binary
+      # (`kubectl: line 1: syntax error`) and the whole run failed; the next runs passed.
+      # That is a download flake, not a scanner regression, and it must not look like one:
+      # try once more after a pause, and only then fail. The second attempt has no
+      # `continue-on-error`, so a real failure still turns the run red.
       - name: Create kind cluster
+        id: kind
+        continue-on-error: true
         uses: helm/kind-action@0025e74a8c7512023d06dc019c617aa3cf561fde # v1.10.0 (v1.10.0)
         with:
           cluster_name: tatar-demo
+
+      - name: Wait before retrying kind
+        if: steps.kind.outcome == 'failure'
+        run: |
+          echo "::warning::kind-action failed once (usually the kubectl download); retrying"
+          sleep 15
+
+      - name: Create kind cluster (retry)
+        if: steps.kind.outcome == 'failure'
+        uses: helm/kind-action@0025e74a8c7512023d06dc019c617aa3cf561fde # v1.10.0 (v1.10.0)
+        with:
+          cluster_name: tatar-demo
+
+      # A clear message here instead of "syntax error near unexpected token" later.
+      - name: Check kubectl and the cluster
+        run: |
+          kubectl version --client
+          kubectl cluster-info
 
       - name: Deploy intentionally-vulnerable workloads
         run: |
