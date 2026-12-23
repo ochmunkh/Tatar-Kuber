@@ -17,6 +17,8 @@
     "CKV_K8S_43": "image digest: a tag without a digest is not :latest; mapping it produced false positives in v1.0.1"
   },
   "popeye": {
-    "POP-206": "no canonical control for this sanitizer code yet"
+    "POP-105": "style hint (\"Liveness/Readiness uses a port#, prefer a named port\"), not a posture risk: a numeric probe port works and exposes nothing",
+    "POP-206": "no canonical control for this sanitizer code yet",
+    "POP-307": "not trusted yet: on a kind cluster Popeye reported \"Pod references a non existing ServiceAccount\" for kube-system pods (coredns, kindnet, kube-proxy) whose ServiceAccounts exist, and the rule did not appear in every run; map it once the false positive is understood"
   }
 }

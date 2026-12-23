@@ -22,14 +22,14 @@ issue several ways.
 | Checked by at least one scanner | **32** |
 | **Not checked** (no rule mapped) | **1** |
 | Heuristic (context-dependent, lower confidence) | 2 |
-| Registry schema / last updated | 1.0 / 2026-12-16 |
+| Registry schema / last updated | 1.0 / 2026-12-23 |
 
 | Scanner | Controls it can reach | Rule IDs mapped |
 |---|---:|---:|
 | trivy | 19 | 25 |
 | kubescape | 24 | 35 |
 | checkov | 20 | 35 |
-| popeye | 10 | 15 |
+| popeye | 10 | 16 |
 
 ## Not checked
 
@@ -100,7 +100,7 @@ Each cell is the number of scanner rule IDs mapped to that control.
 
 | Control | Title | Severity | Trivy | Kubescape | Checkov | Popeye |
 |---|---|---|---:|---:|---:|---:|
-| `TATAR-OPS-001` | Missing readiness probe | LOW | — | 1 | 1 | 1 |
+| `TATAR-OPS-001` | Missing readiness probe | LOW | — | 1 | 1 | 2 |
 | `TATAR-OPS-002` | Missing liveness probe | LOW | — | 1 | 1 | 1 |
 | `TATAR-OPS-003` | Orphan / dead service (no endpoints) | INFO | — | — | — | 2 |
 | `TATAR-OPS-004` | Unused ConfigMap / Secret | INFO | — | — | — | 2 |

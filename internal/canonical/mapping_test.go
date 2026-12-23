@@ -117,6 +117,7 @@ func TestPopeyeMappingsMatchUpstreamMeaning(t *testing.T) {
 		{"POP-101", `Image tagged "latest" in use`, "TATAR-IMG-003"},
 		{"POP-102", `No probes defined`, "TATAR-OPS-001"},
 		{"POP-103", `No liveness probe`, "TATAR-OPS-002"},
+		{"POP-104", `No readiness probe`, "TATAR-OPS-001"},
 		{"POP-106", `No resources requests/limits defined`, "TATAR-CON-010"},
 		{"POP-107", `No resource limits defined`, "TATAR-CON-010"},
 		{"POP-300", `Uses "default" ServiceAccount`, "TATAR-RBAC-005"},

@@ -140,7 +140,7 @@ pipeline on a deliberately vulnerable demo corpus, not the health of any real cl
 | What | Number |
 |---|---|
 | Canonical controls | **33** — **32** checked by at least one scanner, **1** not checked (`TATAR-NET-004`) |
-| Scanner rules mapped to a control | Trivy **25** · Kubescape **35** · Checkov **35** · Popeye **15** |
+| Scanner rules mapped to a control | Trivy **25** · Kubescape **35** · Checkov **35** · Popeye **16** |
 | Demo corpus: findings the scanners reported → findings in the report | **112 → 77**, after merging duplicates and rolling Pods up to their controller |
 | Demo corpus: controls reached | **25** of 33 |
 | Demo corpus: findings seen by more than one scanner | **4** (3 by two, 1 by three) |

@@ -127,7 +127,7 @@ policy-гаа татдаг тул бүрэн offline live scan хийхэд тэ
 | Юу | Тоо |
 |---|---|
 | Canonical control | **33** — **32** нь дор хаяж нэг scanner-аар шалгагддаг, **1** нь шалгагддаггүй (`TATAR-NET-004`) |
-| Control-д зураглагдсан scanner rule | Trivy **25** · Kubescape **35** · Checkov **35** · Popeye **15** |
+| Control-д зураглагдсан scanner rule | Trivy **25** · Kubescape **35** · Checkov **35** · Popeye **16** |
 | Demo өгөгдөл: scanner-ийн мэдээлсэн finding → тайлан дахь finding | **112 → 77**, давхардлыг нэгтгэж, Pod-ыг controller руу нь нэгтгэсний дараа |
 | Demo өгөгдөл: хүрсэн control | 33-аас **25** |
 | Demo өгөгдөл: нэгээс олон scanner-ийн олсон finding | **4** (3 нь хоёроор, 1 нь гураваар) |

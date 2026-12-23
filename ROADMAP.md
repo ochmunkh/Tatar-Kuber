@@ -200,6 +200,14 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
 - **kind setup retried once** — `real-cluster` tries `helm/kind-action` again after a pause when the
   first attempt fails (the `kubectl` download flake), then checks `kubectl` and the cluster with a clear
   message. Not yet proven by a failing run, only by the green ones.
+- **The unmapped gate fired on a live run, and was right to** — a hand-started `real-cluster` run failed
+  on three Popeye rules that earlier runs had not shown (the same commit passed in the push-triggered run,
+  so the set differs from run to run). Decisions, each with its reason: `POP-104` "No readiness probe" is
+  mapped to `TATAR-OPS-001` (a behaviour change for v1.0.7 release notes; the demo and Lab corpora contain
+  no such finding, so no committed number moved); `POP-105` "port# instead of a named port" is a style hint
+  and `POP-307` "Pod references a non existing ServiceAccount" was reported for kind system pods whose
+  ServiceAccounts exist, so both are in `schema/unmapped-baseline.json` with that reason. Open: find out why
+  `POP-307` is a false positive on kind and why the Popeye rule set differs between runs.
 - **Authors are people** — `scripts/check-authorship.py` and the `authorship` CI job fail when a bot,
   an AI tool or a company name is an author, co-author or contributor (`TestCheckAuthorshipScript`).
 - **Unmapped rules fail the build** — `schema/unmapped-baseline.json` lists the rules that are
@@ -611,6 +619,14 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 - **kind-ийн тохиргоог нэг удаа дахин оролддог** — эхний оролдлого унавал (`kubectl` татах түр алдаа)
   `real-cluster` түр хүлээгээд `helm/kind-action`-ыг дахин ажиллуулж, дараа нь `kubectl` ба cluster-ийг
   ойлгомжтой мессежтэй шалгана. Унасан run-аар хараахан батлагдаагүй, зөвхөн ногоон run-аар.
+- **Зураглаагүй rule-ын gate live run дээр ажиллаж, зөв байсан** — гараар эхлүүлсэн `real-cluster` run
+  өмнөх run-д харагдаагүй Popeye-ийн 3 rule дээр унасан (нэг commit push-ээр эхэлсэн run-д ногоон байсан,
+  тэгэхээр rule-ын олонлог run бүрд өөр). Шийдвэр бүр шалтгаантай: `POP-104` "No readiness probe"-г
+  `TATAR-OPS-001`-д зураглав (v1.0.7-ийн release notes-д оруулах behaviour change; demo, Lab өгөгдөлд
+  ийм finding байхгүй тул committed тоо хөдөлсөнгүй); `POP-105` "port# оронд нэртэй port" нь хэв маягийн
+  зөвлөмж, `POP-307` "байхгүй ServiceAccount" нь ServiceAccount нь байгаа kind-ийн system pod-д
+  мэдээлэгдсэн тул хоёул шалтгаантайгаа `schema/unmapped-baseline.json`-д орсон. Нээлттэй: `POP-307` kind
+  дээр яагаад худал дохио өгдөг, Popeye-ийн rule-ын олонлог run хооронд яагаад өөр байдгийг тогтоох.
 - **Зохиогч бол хүн** — `scripts/check-authorship.py` болон CI-ийн `authorship` job нь bot, AI
   хэрэгсэл, компанийн нэр author, co-author, contributor болбол унана (`TestCheckAuthorshipScript`).
 - **Зураглаагүй rule build унагадаг боллоо** — `schema/unmapped-baseline.json` нь зориуд

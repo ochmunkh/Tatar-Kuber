@@ -16,7 +16,7 @@
 # internal/canonical TestPopeyeMappingsMatchUpstreamMeaning тест бэхэлдэг.
 
 schema_version: '1.0'
-last_updated: '2026-12-16'
+last_updated: '2026-12-23'
 categories:
 - id: CON
   name: Container Security
@@ -783,6 +783,7 @@ controls:
     - CKV_K8S_9
     popeye:
     - POP-102
+    - POP-104
 - id: TATAR-OPS-002
   title:
     en: Missing liveness probe
