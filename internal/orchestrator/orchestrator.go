@@ -30,7 +30,7 @@ import (
 // ГАРААР шинэчилнэ, эс бөгөөс `tatar-kuber version` шинэ хувилбар хэлэх атлаа
 // тайлан бүр хуучин хувилбараар өөрийгөө танилцуулна — аудитын артефактад
 // гарал үүслийн алдаа. Хоёрын зөрүүг TestVersionsAgree барина.
-const Version = "1.0.7"
+const Version = "1.0.8"
 
 // Pipeline — scanner-агностик цөм.
 type Pipeline struct {

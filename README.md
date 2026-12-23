@@ -12,7 +12,7 @@
 [![CI](https://github.com/ochmunkh/Tatar-Kuber/actions/workflows/ci.yml/badge.svg)](https://github.com/ochmunkh/Tatar-Kuber/actions/workflows/ci.yml)
 [![Real cluster](https://github.com/ochmunkh/Tatar-Kuber/actions/workflows/real-cluster.yml/badge.svg)](https://github.com/ochmunkh/Tatar-Kuber/actions/workflows/real-cluster.yml)
 ![Tests](https://img.shields.io/badge/tests-23%20packages%20green-brightgreen)
-![Release](https://img.shields.io/badge/release-v1.0.6-brightgreen)
+![Release](https://img.shields.io/badge/release-v1.0.7-brightgreen)
 
 **Kubernetes security posture assessment — one command, four scanners, one report.**
 
@@ -71,22 +71,22 @@ Design rules: **read-only first** (`get`/`list`/`watch` only), **scanner agnosti
 brew install ochmunkh/tap/tatar-kuber
 
 # Linux / macOS — fetch the installer of a release, check it, then run it
-curl -fsSLO https://raw.githubusercontent.com/ochmunkh/Tatar-Kuber/v1.0.6/install.sh
+curl -fsSLO https://raw.githubusercontent.com/ochmunkh/Tatar-Kuber/v1.0.7/install.sh
 echo "144d1f1b4c42b98d1e944a8045e076b0527c0a22f576911b759c805e3f9b93f7  install.sh" | sha256sum -c -      # macOS: shasum -a 256 -c -
-VERSION=v1.0.6 sh install.sh
+VERSION=v1.0.7 sh install.sh
 
 # Docker — a version, not :latest (which moves)
-docker run --rm -v "$PWD:/work" -w /work ghcr.io/ochmunkh/tatar-kuber:1.0.6 \
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/ochmunkh/tatar-kuber:1.0.7 \
     scan --raw-dir ./raw --out-dir .
 
 # From source
-go install github.com/ochmunkh/tatar-kuber/cmd/tatar-kuber@v1.0.6
+go install github.com/ochmunkh/tatar-kuber/cmd/tatar-kuber@v1.0.7
 ```
 
-Everything above is pinned to release v1.0.6: the installer (by tag and by SHA-256), the binary it
+Everything above is pinned to release v1.0.7: the installer (by tag and by SHA-256), the binary it
 downloads (checked against that release's `checksums.txt`), the image tag and the Go module version.
 For an image that cannot be re-pushed under the same tag, pin its digest:
-`docker buildx imagetools inspect ghcr.io/ochmunkh/tatar-kuber:1.0.6` prints it.
+`docker buildx imagetools inspect ghcr.io/ochmunkh/tatar-kuber:1.0.7` prints it.
 
 **Windows.** Each release has a `.zip` for Windows (amd64 and arm64) and CI builds and tests there, but
 `install.sh` and `tatar-kuber update` do not work on Windows: the scanner catalogue pins no Windows
@@ -214,7 +214,7 @@ checks: [`docs/coverage.md`](docs/coverage.md).
 ```bash
 go build ./...
 go test ./...          # 23 packages, all green
-./scripts/build.sh 1.0.6
+./scripts/build.sh 1.0.7
 ```
 
 ## Documentation
@@ -232,7 +232,7 @@ Guides in Markdown: [commands](docs/cli.md) · [CI gate](docs/gate.md) · [secur
 
 ## Status
 
-**v1.0.6** — see [`docs/releases/`](docs/releases) for what each release changed and [`ROADMAP.md`](ROADMAP.md)
+**v1.0.7** — see [`docs/releases/`](docs/releases) for what each release changed and [`ROADMAP.md`](ROADMAP.md)
 for what comes next. Every mapped rule of all four scanners is pinned by a test against the scanner's own
 definition, so a scanner renaming or renumbering a check fails the build.
 

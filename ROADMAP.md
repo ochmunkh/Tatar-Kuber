@@ -134,6 +134,26 @@ turned red.
 
 ---
 
+## v1.0.7 — Every rule gets a decision ✅ (shipped 2026-12-23)
+
+Theme: **the tool says what it covers, and a scanner changing under it can no longer lower that quietly.**
+
+- **Unmapped rules fail the build** — `schema/unmapped-baseline.json` lists the rules left out on purpose,
+  each with its reason; any other unmapped rule fails `go test` and the daily scans.
+- **Eight rules got a decision** — seven Checkov rules and Popeye `POP-104` are mapped (the demo corpus
+  gains two findings, the Lab corpus goes 69 → 71, no score or existing ID moves); `POP-105`, `POP-307`
+  are listed with a reason.
+- **`doctor --controls`** and a measured README "Numbers" section, both tied to `docs/coverage.md` by tests.
+- **A README that says what it installs and where** — install paths pinned to a release, Windows stated,
+  scanner network behaviour written down, one file per language.
+- **Trivy 0.77.0 pinned** (issue #15) — checksums read from the release's own file, both archives
+  downloaded and matched, the same 20 rules as 0.76.1, and the CI `update` run installed and checked it.
+- **Seven dependency updates applied by hand**; this was the first release to run them
+  (goreleaser-action 7, docker/login-action 4, syft 0.24.3, golang 1.27 builder) and it passed.
+- **`authorship` check and a deterministic `TestRun_Concurrent`.**
+
+---
+
 ## v1.0.6 — Checking what the tool trusts ✅ (shipped)
 
 Theme: **the tool's own inputs, programs and evidence, held to the standard it applies to a cluster.**
@@ -171,9 +191,9 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
 
 ---
 
-## Since v1.0.6 — done, waiting, deferred, declined
+## After v1.0.7 — waiting, deferred, declined (the list below "Done" is what v1.0.7 shipped)
 
-**Done after the v1.0.6 release**
+**Done after v1.0.6 — shipped in v1.0.7**
 
 - **README in two files** — `README.md` (English) and `README.mn.md` (Mongolian), each with an
   "English · Монгол" line at the top. The tests read both: the language line must exist, flags and
@@ -223,26 +243,29 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
 - **Unmapped rules fail the build** — `schema/unmapped-baseline.json` lists the rules that are
   deliberately unmapped, each with a reason; one that is neither mapped nor listed fails `go test` and
   the daily `static-scan` / `real-cluster` workflows (`scripts/check-unmapped.py`).
-- **Seven Checkov rules mapped** (unreleased, a behaviour change for v1.0.7) — `CKV_K8S_30` →
+- **Seven Checkov rules mapped** (shipped in v1.0.7, a behaviour change) — `CKV_K8S_30` →
   `TATAR-CON-008`, `CKV_K8S_42` → `TATAR-RBAC-005`, `CKV2_K8S_1…5` → `TATAR-RBAC-003`. Each title was
   read from real Checkov output. On the demo corpus this adds two findings on
   `clusterrolebinding/too-powerful-binding` (RBAC-003, RBAC-005); the score and every existing finding ID
   are unchanged. Release notes must say so.
 
-**Waiting for a decision, next release (v1.0.7)**
+**Waiting, after v1.0.7**
 
-1. **Open issue #15** (opened by the drift workflow): Trivy pinned 0.76.1, upstream 0.77.0 — a minor
-   step, where rule IDs can change; Checkov and Kubescape are patch releases behind. Moving a pin means
-   re-reading the checksums from the new release's own checksum file and re-running the rule checks
-   (`scripts/check-trivy-rules.py`, the mapping tests) first. Needs a download of the new release's
-   checksum file, so it waits for a yes.
-2. **Release signing and provenance (cosign)** — yes or no. Needs a release to test.
-3. **Module Overview** — ✅ done, see above.
-4. **OpenSSF Scorecard** — the criteria that need an API token are run by the maintainer.
-5. **Comparison with Tatar-Triage** — needs a local clone to compare `CHANGELOG.md`,
+1. **Open issue #15** — the Trivy part is done (pinned 0.77.0 in v1.0.7). Checkov (3.4.15) and Kubescape
+   (4.0.21) are still patch releases ahead of what is checked; the drift workflow keeps the issue current.
+   Kubescape's pin moves the same way Trivy's did: checksums from its own file, then the rule checks.
+2. **Release signing and provenance (cosign)** — postponed by the maintainer. Now that a release has run
+   with the new actions, there is a pipeline to test it on.
+3. **Module Overview** — ✅ shipped in v1.0.7.
+4. **OpenSSF Scorecard** — the criteria that need an API token are run by the maintainer, later.
+5. **Comparison with Tatar-Triage** — later; needs a local clone to compare `CHANGELOG.md`,
    `CONTRIBUTORS.md` and the workflows properly.
 6. **Dependabot rights** — whether to cut `open-pull-requests-limit` or drop the release-path
    packages from `dependabot.yml`.
+7. **Small leftovers** — the header comment of `install.sh` still says `master` (editing it changes the
+   hash the README quotes, so it goes in a release and the README moves with it); Windows scanner assets
+   are not in the catalogue, so `update` does not work there; why `POP-307` is a false positive on kind
+   and why Popeye's rule set differs between runs; Trivy's network destinations are still not measured.
 
 **Deferred**
 
@@ -326,6 +349,8 @@ What is true is listed here to be fixed; what is not is listed with the reason.
 - `TestRun_Concurrent` (`internal/orchestrator`) asserts the adapters ran in parallel by wall-clock time
   (under 400 ms). With every package testing at once it measured 411 ms and failed; alone it passes
   every time. Assert on overlap (start and end times of the fake adapters) instead of on a fixed budget.
+  ✅ Fixed in v1.0.7: the four fake adapters wait for each other inside `Scan`, so the test no longer
+  depends on how busy the machine is.
 
 **Next 6 months (the short list)**
 
@@ -360,7 +385,7 @@ Theme: **make it the tool a security auditor reaches for.**
   kube-bench for CIS node checks, kubeaudit, or Terrascan). One clean adapter = one PR.
 - **Waiver/suppression maturity** — richer `.tatar-kuber.yaml` policy, expiring waivers with
   audit trail, per-team baselines.
-- **README: a measured "Numbers" section and a link row** — ✅ done, see "Since v1.0.6".
+- **README: a measured "Numbers" section and a link row** — ✅ done in v1.0.7.
 
 ---
 
@@ -550,6 +575,26 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 
 ---
 
+## v1.0.7 — Rule бүр шийдвэртэй болсон ✅ (2026-12-23-нд гарсан)
+
+Сэдэв: **хэрэгсэл юуг хамардгаа хэлнэ, түүний доорх scanner өөрчлөгдөхөд хамрах хүрээ чимээгүй буурахаа больсон.**
+
+- **Зураглагдаагүй rule build-ийг унагана** — `schema/unmapped-baseline.json` нь зориуд орхисон rule-уудыг
+  шалтгаантай нь жагсаана; өөр аль ч зураглагдаагүй rule `go test` болон өдөр бүрийн scan-ийг унагана.
+- **Найман rule шийдвэртэй болсон** — Checkov-ийн долоон rule ба Popeye `POP-104` зураглагдсан (demo
+  корпус хоёр finding нэмнэ, Lab корпус 69 → 71, оноо болон одоо байгаа ID өөрчлөгдөхгүй); `POP-105`,
+  `POP-307` нь шалтгаантай нь жагсаалтад орсон.
+- **`doctor --controls`** ба хэмжсэн README "Тоо баримт" хэсэг; хоёуланг нь тест `docs/coverage.md`-тэй холбоно.
+- **Юу суулгадаг, хаана ажилладгаа хэлдэг README** — суулгах зам release-д пиннэгдсэн, Windows тодорхой,
+  scanner-уудын сүлжээний зан үйл бичигдсэн, хэл бүрт нэг файл.
+- **Trivy 0.77.0 пиннэгдсэн** (issue #15) — checksum-ыг release-ийн өөрийн файлаас уншсан, хоёр архивыг
+  татаж тулгасан, 0.76.1-тэй ижил 20 rule, CI-ийн `update` ажиллалт суулгаж шалгасан.
+- **Долоон хамаарлын шинэчлэлийг гараар оруулсан**; эдгээртэй анх ажилласан release энэ байсан
+  (goreleaser-action 7, docker/login-action 4, syft 0.24.3, golang 1.27 builder) бөгөөд амжилттай болсон.
+- **`authorship` шалгалт ба тодорхой үр дүнтэй `TestRun_Concurrent`.**
+
+---
+
 ## v1.0.6 — Итгэдэг зүйлээ шалгах ✅ (гарсан)
 
 Сэдэв: **хэрэгслийн өөрийн оролт, програм, нотолгоог кластерт хэрэглэдэг стандартаараа шалгах.**
@@ -589,9 +634,9 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 
 ---
 
-## v1.0.6-ийн дараа — хийсэн, хүлээж буй, хойшилсон, татгалзсан
+## v1.0.7-ийн дараа — хүлээж буй, хойшилсон, татгалзсан ("Хийсэн" доорх жагсаалт нь v1.0.7-д гарсан зүйл)
 
-**v1.0.6 гарсны дараа хийсэн**
+**v1.0.6-ийн дараа хийж, v1.0.7-д гарсан**
 
 - **README хоёр файлд** — `README.md` (англи), `README.mn.md` (монгол), хоёулангийн дээд талд
   "English · Монгол" мөртэй. Тест хоёр файлыг хоёуланг уншина: хэл сонгох мөр байх, флаг ба
@@ -642,25 +687,29 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
   зураглаагүй rule-уудыг шалтгаантай нь жагсаана; зураглаагүй мөртөө жагсаалтад ч байхгүй rule
   `go test` болон өдөр бүрийн `static-scan` / `real-cluster` workflow-г унагана
   (`scripts/check-unmapped.py`).
-- **Checkov-ийн 7 rule зураглагдсан** (release хийгдээгүй, v1.0.7-ийн зан төлөвийн өөрчлөлт) —
+- **Checkov-ийн 7 rule зураглагдсан** (v1.0.7-д гарсан, зан төлөвийн өөрчлөлт) —
   `CKV_K8S_30` → `TATAR-CON-008`, `CKV_K8S_42` → `TATAR-RBAC-005`, `CKV2_K8S_1…5` → `TATAR-RBAC-003`.
   Гарчиг бүрийг Checkov-ийн бодит гаралтаас уншсан. Demo corpus дээр `clusterrolebinding/too-powerful-binding`
   дээр 2 finding нэмэгдэнэ (RBAC-003, RBAC-005); оноо болон одоо байгаа finding бүрийн ID өөрчлөгдөөгүй.
   Release note-д заавал бичнэ.
 
-**Шийдвэр хүлээж буй, дараагийн release (v1.0.7)**
+**Хүлээж буй, v1.0.7-ийн дараа**
 
-1. **Нээлттэй issue #15** (drift workflow нээсэн): Trivy pin 0.76.1, upstream 0.77.0 — minor, rule ID
-   өөрчлөгдөж болох алхам; Checkov, Kubescape нь patch-аар хоцорсон. Pin зөөхдөө шинэ release-ийн
-   өөрийн checksum файлаас дахин уншиж, эхлээд rule шалгалтуудыг (`scripts/check-trivy-rules.py`,
-   mapping тест) дахин ажиллуулна. Шинэ release-ийн checksum файлыг татах тул "тийм" хүлээнэ.
-2. **Release signing ба provenance (cosign)** — хийх үү, үгүй юу. Туршихад release хэрэгтэй.
-3. **Module Overview** — ✅ хийгдсэн, дээрхийг үз.
-4. **OpenSSF Scorecard** — API token шаардсан шалгуурыг maintainer өөрөө ажиллуулна.
-5. **Tatar-Triage-тай харьцуулалт** — `CHANGELOG.md`, `CONTRIBUTORS.md`, workflow-уудыг зөв
+1. **Нээлттэй issue #15** — Trivy-ийн хэсэг хийгдсэн (v1.0.7-д 0.77.0 пиннэгдсэн). Checkov (3.4.15), Kubescape
+   (4.0.21) нь шалгагдсан хувилбараас patch-аар өмнө хэвээр; drift workflow issue-г шинэчилсээр байна.
+   Kubescape-ийн pin Trivy-тэй адил зөөгдөнө: өөрийн файлаас checksum, дараа нь rule шалгалт.
+2. **Release signing ба provenance (cosign)** — maintainer хойшлуулсан. Шинэ action-уудтай release
+   ажилласан тул одоо турших pipeline бий болсон.
+3. **Module Overview** — ✅ v1.0.7-д гарсан.
+4. **OpenSSF Scorecard** — API token шаардсан шалгуурыг maintainer өөрөө, дараа нь ажиллуулна.
+5. **Tatar-Triage-тай харьцуулалт** — дараа нь; `CHANGELOG.md`, `CONTRIBUTORS.md`, workflow-уудыг зөв
    харьцуулахад local clone хэрэгтэй.
 6. **Dependabot-ийн эрх** — `open-pull-requests-limit`-ийг багасгах, эсвэл release-ийн замын
    package-уудыг `dependabot.yml`-аас хасах эсэх.
+7. **Жижиг үлдэгдэл** — `install.sh`-ийн толгойн тайлбар `master` хэвээр (засахад README-ийн дурдсан
+   hash өөрчлөгдөх тул release-тэй хамт, README-тэй зэрэг); Windows scanner asset каталогт байхгүй тул
+   тэнд `update` ажиллахгүй; `POP-307` kind дээр яагаад худал дохио өгдөг, Popeye-ийн rule-ын олонлог
+   run хооронд яагаад өөр байдаг; Trivy-ийн сүлжээний хаягийг хэмжээгүй хэвээр.
 
 **Хойшилсон**
 
@@ -746,6 +795,8 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 - `TestRun_Concurrent` (`internal/orchestrator`) adapter-ууд зэрэг ажилласныг хананы цагаар (400 мс-ээс
   бага) шалгадаг. Бүх багц зэрэг тестлэхэд 411 мс гарч унасан, ганцаараа ажиллуулахад үргэлж өнгөрдөг.
   Тогтсон хугацаанд биш, хуурамч adapter-уудын эхлэх/дуусах цагийн давхцлаар шалгадаг болгоно.
+  ✅ v1.0.7-д засагдсан: дөрвөн хуурамч adapter `Scan` дотор бие биеэ хүлээдэг тул тест машины
+  ачаалалд хамаарахгүй.
 
 **Next 6 months (товч жагсаалт)**
 
@@ -779,7 +830,7 @@ kube-bench adapter · container түвшний dedup · Kubescape-ийн дүр�
   (нэр дэвшигч: CIS node-д kube-bench, эсвэл kubeaudit, Terrascan). Нэг цэвэр adapter = нэг PR.
 - **Waiver/suppression боловсронгуй** — илүү баялаг `.tatar-kuber.yaml`, хугацаатай waiver +
   аудитын мөр, багийн baseline.
-- **README: хэмжсэн "Тоо баримт" хэсэг ба холбоосын мөр** — ✅ хийгдсэн, "v1.0.6-ийн дараа"-г үз.
+- **README: хэмжсэн "Тоо баримт" хэсэг ба холбоосын мөр** — ✅ v1.0.7-д хийгдсэн.
 
 ---
 

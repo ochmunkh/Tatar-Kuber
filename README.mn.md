@@ -12,7 +12,7 @@
 [![CI](https://github.com/ochmunkh/Tatar-Kuber/actions/workflows/ci.yml/badge.svg)](https://github.com/ochmunkh/Tatar-Kuber/actions/workflows/ci.yml)
 [![Real cluster](https://github.com/ochmunkh/Tatar-Kuber/actions/workflows/real-cluster.yml/badge.svg)](https://github.com/ochmunkh/Tatar-Kuber/actions/workflows/real-cluster.yml)
 ![Tests](https://img.shields.io/badge/tests-23%20packages%20green-brightgreen)
-![Release](https://img.shields.io/badge/release-v1.0.6-brightgreen)
+![Release](https://img.shields.io/badge/release-v1.0.7-brightgreen)
 
 **Kubernetes аюулгүй байдлын үнэлгээ — нэг команд, дөрвөн scanner, нэг тайлан.**
 
@@ -61,21 +61,21 @@ tatar-kuber report --input out/scan-result.json --format html --lang mn --out re
 brew install ochmunkh/tap/tatar-kuber
 
 # Linux / macOS — release-ийн суулгагчийг татаж, шалгаад, дараа нь ажиллуулна
-curl -fsSLO https://raw.githubusercontent.com/ochmunkh/Tatar-Kuber/v1.0.6/install.sh
+curl -fsSLO https://raw.githubusercontent.com/ochmunkh/Tatar-Kuber/v1.0.7/install.sh
 echo "144d1f1b4c42b98d1e944a8045e076b0527c0a22f576911b759c805e3f9b93f7  install.sh" | sha256sum -c -      # macOS: shasum -a 256 -c -
-VERSION=v1.0.6 sh install.sh
+VERSION=v1.0.7 sh install.sh
 
 # Docker — :latest биш, хувилбар (latest нь хөдөлдөг)
-docker run --rm -v "$PWD:/work" -w /work ghcr.io/ochmunkh/tatar-kuber:1.0.6 scan --raw-dir ./raw --out-dir .
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/ochmunkh/tatar-kuber:1.0.7 scan --raw-dir ./raw --out-dir .
 
 # Эх кодоос
-go install github.com/ochmunkh/tatar-kuber/cmd/tatar-kuber@v1.0.6
+go install github.com/ochmunkh/tatar-kuber/cmd/tatar-kuber@v1.0.7
 ```
 
-Дээрх бүхэн release v1.0.6-д пиннэгдсэн: суулгагч (tag болон SHA-256-аар), түүний татдаг binary (тухайн
+Дээрх бүхэн release v1.0.7-д пиннэгдсэн: суулгагч (tag болон SHA-256-аар), түүний татдаг binary (тухайн
 release-ийн `checksums.txt`-ээр шалгагдана), image-ийн tag, Go модулийн хувилбар. Нэг tag-аар дахин
 түлхэж болохгүй image хэрэгтэй бол digest-ээр нь пиннэ:
-`docker buildx imagetools inspect ghcr.io/ochmunkh/tatar-kuber:1.0.6` нь үүнийг хэвлэнэ.
+`docker buildx imagetools inspect ghcr.io/ochmunkh/tatar-kuber:1.0.7` нь үүнийг хэвлэнэ.
 
 **Windows.** Release бүрд Windows-ийн `.zip` (amd64, arm64) байдаг, CI тэнд build ба test хийдэг, гэхдээ
 `install.sh` болон `tatar-kuber update` Windows дээр **ажилладаггүй**: scanner-ийн каталогт Windows-ийн
@@ -200,7 +200,7 @@ TATAR-Kuber нь **posture, тохиргоо, IaC, image, RBAC-ийн шинжи
 ```bash
 go build ./...
 go test ./...          # 23 багц, бүгд ногоон
-./scripts/build.sh 1.0.6
+./scripts/build.sh 1.0.7
 ```
 
 ## Баримт бичиг
@@ -218,7 +218,7 @@ Markdown гарын авлага: [командууд](docs/cli.md) · [CI gate]
 
 ## Төлөв
 
-**v1.0.6** — хувилбар бүр юуг өөрчилсөн нь [`docs/releases/`](docs/releases)-д, цаашид юу ирэх нь [`ROADMAP.md`](ROADMAP.md)-д.
+**v1.0.7** — хувилбар бүр юуг өөрчилсөн нь [`docs/releases/`](docs/releases)-д, цаашид юу ирэх нь [`ROADMAP.md`](ROADMAP.md)-д.
 Дөрвөн scanner-ийн зураглагдсан rule бүр scanner-ийн өөрийн тодорхойлолттой тестээр тулгагдсан тул scanner
 шалгалтаа нэрлэж сольсон эсвэл дугаарыг нь өөрчилсөн бол build унана.
 
