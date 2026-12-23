@@ -295,6 +295,9 @@ What is true is listed here to be fixed; what is not is listed with the reason.
   page from the download server instead of the binary (`kubectl: line 1: syntax error`); the next runs
   passed. `kind` itself is checksum-verified by the action, `kubectl` is not. Options: retry the step,
   or check `kubectl version --client` right after it and fail with a clear message.
+- `TestRun_Concurrent` (`internal/orchestrator`) asserts the adapters ran in parallel by wall-clock time
+  (under 400 ms). With every package testing at once it measured 411 ms and failed; alone it passes
+  every time. Assert on overlap (start and end times of the fake adapters) instead of on a fixed budget.
 
 **Next 6 months (the short list)**
 
@@ -689,6 +692,9 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
   XML алдааны хуудас ирсэнтэй холбоотой (`kubectl: line 1: syntax error`); дараагийн ажиллалтууд
   амжилттай. `kind`-ийг action checksum-аар шалгадаг, `kubectl`-ийг шалгадаггүй. Хувилбар: алхмыг
   дахин оролдох, эсвэл дараа нь `kubectl version --client` шалгаж тодорхой алдаагаар унагах.
+- `TestRun_Concurrent` (`internal/orchestrator`) adapter-ууд зэрэг ажилласныг хананы цагаар (400 мс-ээс
+  бага) шалгадаг. Бүх багц зэрэг тестлэхэд 411 мс гарч унасан, ганцаараа ажиллуулахад үргэлж өнгөрдөг.
+  Тогтсон хугацаанд биш, хуурамч adapter-уудын эхлэх/дуусах цагийн давхцлаар шалгадаг болгоно.
 
 **Next 6 months (товч жагсаалт)**
 

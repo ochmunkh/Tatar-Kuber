@@ -50,6 +50,22 @@ jobs:
   # байдлаар master дээр `go test ./...` нь Windows дээр хоёр багц дээр унаж
   # байсныг CI мэдээгүй. GoReleaser Windows хоёрлог гаргадаг, бас зохиогч нь
   # өөрөө Windows дээр ажилладаг — харагдахгүй байсан нь зөвхөн CI.
+  # Bots, AI tools and company names must not become authors, co-authors or
+  # contributors: the GitHub Contributors list is built from commit authors on the
+  # default branch and a merged commit cannot be removed afterwards. A bot's change
+  # is applied by hand in our own commit, never merged from the bot's PR, so on a
+  # Dependabot PR this job is expected to be RED -- that is the point.
+  # Needs the full history: a shallow clone is reported as "cannot tell" (exit 2).
+  authorship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: No bot, AI or company identity in the history
+        run: python3 scripts/check-authorship.py
+
   build-test-windows:
     runs-on: windows-latest
     steps:

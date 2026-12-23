@@ -170,6 +170,19 @@ When it fails, either map the rule in `schema/canonical-controls.yaml` (the usua
 have decided it should stay unmapped, add it to the baseline with the reason. A rule that later gets
 mapped must be removed from the baseline (`TestUnmappedBaselineIsClean`).
 
+### Authors are people
+
+A bot, an AI tool or a company name must not appear as an author, a co-author or a contributor.
+The GitHub Contributors list is built from the commit authors on the default branch, and a merged
+commit cannot be taken back. [`scripts/check-authorship.py`](scripts/check-authorship.py) reads the
+author and committer of every commit, the `Co-authored-by` / `Signed-off-by` style trailers, and
+`CONTRIBUTORS*` / `AUTHORS*` / `CODEOWNERS` if present, and fails on a match. It runs in the `authorship`
+job of CI (full history) and is itself tested (`TestCheckAuthorshipScript`). A sentence that merely
+mentions a bot is not flagged.
+
+So a bot's change is **applied by hand in your own commit and the bot's pull request is closed, not
+merged**. On a Dependabot PR the `authorship` job is red by design.
+
 ### The golden corpus
 
 `testdata/golden/demo.json` freezes the full pipeline output for the real scanner output in
@@ -266,6 +279,11 @@ Open an issue using the templates in `.github/ISSUE_TEMPLATE/`.
   Зураглагдаагүй rule бүр `schema/unmapped-baseline.json`-д шалтгаантай бүртгэлтэй байх ёстой,
   эс бөгөөс `go test` болон өдөр бүрийн workflow унана (scanner rule-ээ нэрлэж солиход илрүүлэлт
   чимээгүй алдагдахаас сэргийлнэ).
+- **Зохиогч бол хүн.** Bot, AI хэрэгсэл, компанийн нэр author, co-author, contributor болж орох ёсгүй
+  (GitHub-ийн Contributors жагсаалт default branch-ийн commit author-оос үүсдэг, нэгтгэсэн commit-ийг
+  буцааж болдоггүй). `scripts/check-authorship.py` нь commit бүрийн author/committer, `Co-authored-by`
+  төрлийн trailer, `CONTRIBUTORS*`/`AUTHORS*`-ийг шалгаж, таарвал унана (CI-ийн `authorship` job).
+  Bot-ын өөрчлөлтийг өөрийн commit-оор гараар оруулж, bot-ын PR-ийг нэгтгэхгүй хаана.
 - **Тайлан сайжруулах** — аудиторын үйлчлүүлэгчдээ өгдөг бодит зүйл.
 - **5 дахь scanner adapter** — хүлээн авна, гэхдээ зардлыг нь мэдсэн байх:
   adapter бол нэг удаагийн PR, зураглал бол **байнгын үүрэг**.
