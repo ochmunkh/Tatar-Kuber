@@ -23,6 +23,26 @@ type fakeAdapter struct {
 	ctrl    string        // Normalize-ийн canonical control
 	res     string        // Normalize-ийн resource
 	started *int32        // Scan дуудагдсан тоо (сонголт)
+	meet    *rendezvous   // зэрэг ажиллаж байгааг батлах уулзалтын цэг (сонголт)
+}
+
+// rendezvous — n adapter бүгд Scan-даа ОРМОГЦ нээгдэх хүртэл хүлээлгэнэ. Дараалж
+// ажиллавал эхнийх нь бусдыг хүлээгээд хэзээ ч ирэхгүй тул хугацаа дуусч унана.
+// Хугацааны босгоос ялгаатай нь машины ачаалалд хамаарахгүй.
+type rendezvous struct {
+	n       int32
+	arrived int32
+	all     chan struct{}
+}
+
+func newRendezvous(n int) *rendezvous {
+	return &rendezvous{n: int32(n), all: make(chan struct{})}
+}
+
+func (r *rendezvous) arrive() {
+	if atomic.AddInt32(&r.arrived, 1) == r.n {
+		close(r.all)
+	}
 }
 
 func (f *fakeAdapter) Name() string                            { return f.name }
@@ -34,6 +54,16 @@ func (f *fakeAdapter) Timeout() time.Duration                  { return f.timeou
 func (f *fakeAdapter) Scan(ctx context.Context, _ scanner.Target) (scanner.RawResult, error) {
 	if f.started != nil {
 		atomic.AddInt32(f.started, 1)
+	}
+	if f.meet != nil {
+		f.meet.arrive()
+		select {
+		case <-f.meet.all:
+		case <-time.After(10 * time.Second):
+			return scanner.RawResult{}, errors.New("adapter-ууд зэрэг эхлээгүй")
+		case <-ctx.Done():
+			return scanner.RawResult{}, ctx.Err()
+		}
 	}
 	if f.sleep > 0 {
 		select {
@@ -119,29 +149,26 @@ func TestRun_AllFail(t *testing.T) {
 	}
 }
 
-// Adapter-ууд ЗЭРЭГ ажиллах ёстой: нийт хугацаа дарааллын нийлбэрээс их бага.
+// Adapter-ууд ЗЭРЭГ ажиллах ёстой. Хугацаа хэмжихгүй: 4 adapter бүгд Scan-даа
+// нэгэн зэрэг орж ирэх хүртэл бие биеэ хүлээнэ. Дараалж ажилладаг бол эхнийх нь
+// бусдыг хүлээгээд унаж (алдаа буцааж), finding 4 биш болно — ачаалалтай
+// машин дээр ч үр дүн өөрчлөгдөхгүй.
 func TestRun_Concurrent(t *testing.T) {
 	reg := testRegistry(t)
-	const per = 150 * time.Millisecond
+	meet := newRendezvous(4)
 	p := New(reg,
-		&fakeAdapter{name: "s1", sleep: per, ctrl: "TATAR-TEST-001", res: "deployment/1"},
-		&fakeAdapter{name: "s2", sleep: per, ctrl: "TATAR-TEST-002", res: "deployment/2"},
-		&fakeAdapter{name: "s3", sleep: per, ctrl: "TATAR-TEST-003", res: "deployment/3"},
-		&fakeAdapter{name: "s4", sleep: per, ctrl: "TATAR-TEST-004", res: "deployment/4"},
+		&fakeAdapter{name: "s1", meet: meet, ctrl: "TATAR-TEST-001", res: "deployment/1"},
+		&fakeAdapter{name: "s2", meet: meet, ctrl: "TATAR-TEST-002", res: "deployment/2"},
+		&fakeAdapter{name: "s3", meet: meet, ctrl: "TATAR-TEST-003", res: "deployment/3"},
+		&fakeAdapter{name: "s4", meet: meet, ctrl: "TATAR-TEST-004", res: "deployment/4"},
 	)
 
-	start := time.Now()
 	res, err := p.Run(context.Background(), scanner.Target{Mode: scanner.ModeRemote}, Meta{})
-	elapsed := time.Since(start)
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
 	if res.Summary.TotalFindings != 4 {
-		t.Errorf("total=%d, want 4", res.Summary.TotalFindings)
-	}
-	// Дараалсан бол ~600ms. Зэрэгцээ бол ~150ms. Уужим босго: 400ms.
-	if elapsed >= 400*time.Millisecond {
-		t.Errorf("elapsed=%v — adapter-ууд зэрэг ажиллаагүй бололтой (want < 400ms)", elapsed)
+		t.Errorf("total=%d, want 4 — adapter-ууд зэрэг ажиллаагүй бололтой", res.Summary.TotalFindings)
 	}
 }
 
