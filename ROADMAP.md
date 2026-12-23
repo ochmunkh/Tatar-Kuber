@@ -179,6 +179,16 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
   "English · Монгол" line at the top. The tests read both: the language line must exist, flags and
   headings must match, and the release badge, build example, status line and package count are
   checked in each.
+- **Seven dependency updates applied by hand, the pull requests closed** (`98aba5a`) — checkout 7.0.1,
+  upload-artifact 7.0.2, goreleaser-action 7.3.0, docker/login-action 4.8.0, syft 0.24.3, builder image
+  golang 1.27, distroless digest. Each action SHA was compared with the commit its release tag points to.
+  One commit under the maintainer, so no bot commit is in the history and the Contributors list is
+  unchanged. CI, static-scan, real-cluster, Pages and Release notes ran green on it; `release.yml`
+  (goreleaser-action 7, docker/login-action 4, syft) and the Dockerfile builder on golang 1.27 are only
+  exercised by the next release, so the first release after this one is also their test.
+- **Module Overview** — `tatar-kuber doctor --controls` prints the controls, what each scanner can reach
+  (controls and rules) and the control no scanner checks, in English or Mongolian, with no scanner or
+  cluster. It uses `Registry.Coverage()`, which `TestCoverageMatchesDoc` ties to `docs/coverage.md`.
 - **README: a "Numbers" section and a link row** — the table gives the controls, the mapped rules per
   scanner and the demo-corpus figures (112 reported → 77 in the report, 25 controls reached, 4 findings
   seen by more than one scanner, risk 19 / Critical), each with the command that reproduces it.
@@ -221,25 +231,13 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
 
 **Waiting for a decision, next release (v1.0.7)**
 
-1. **Seven open Dependabot PRs** — reviewed 2026-12-16, all checks green, none merged. The changes are
-   applied by hand in our own commit and the PRs closed, never merged from the bot: the bot stays out
-   of the Contributors list.
-   - *Low risk:* #13 distroless/static digest refresh; #4 syft, a patch within 0.24.x.
-   - *Medium, exercised by CI:* #14 `actions/checkout` 4 → 7.0.1 (15 uses) and #12 `actions/upload-artifact`
-     4 → 7.0.2 (3 uses). Both are major jumps; nothing here downloads artifacts, so the v4/v7 format
-     break does not apply.
-   - *Medium, only the release proves it:* #6 `goreleaser-action` 6 → 7.3.0, #8 `docker/login-action`
-     3 → 4.8.0, #9 builder image `golang` 1.25 → 1.27 (`go.mod` says `go 1.22`, toolchain 1.25.13).
-   - The bot changed the SHA but not the human comment on #4, #6 and #8 (`# v3 (v3.6.0)` next to a v4
-     commit): fix the comments when applying them.
-   - **Open issue #15** (opened by the drift workflow): Trivy pinned 0.76.1, upstream 0.77.0 — a minor
-     step, where rule IDs can change; Checkov and Kubescape are patch releases behind. Moving a pin means
-     re-reading the checksums from the new release's own checksum file and re-running the rule checks
-     (`scripts/check-trivy-rules.py`, the mapping tests) first.
+1. **Open issue #15** (opened by the drift workflow): Trivy pinned 0.76.1, upstream 0.77.0 — a minor
+   step, where rule IDs can change; Checkov and Kubescape are patch releases behind. Moving a pin means
+   re-reading the checksums from the new release's own checksum file and re-running the rule checks
+   (`scripts/check-trivy-rules.py`, the mapping tests) first. Needs a download of the new release's
+   checksum file, so it waits for a yes.
 2. **Release signing and provenance (cosign)** — yes or no. Needs a release to test.
-3. **Module Overview** — `doctor --controls` prints the 33 canonical controls, the rule count per
-   scanner and what no scanner checks, from the same registry as `docs/coverage.md`. Small, waiting
-   for a yes.
+3. **Module Overview** — ✅ done, see above.
 4. **OpenSSF Scorecard** — the criteria that need an API token are run by the maintainer.
 5. **Comparison with Tatar-Triage** — needs a local clone to compare `CHANGELOG.md`,
    `CONTRIBUTORS.md` and the workflows properly.
@@ -598,6 +596,17 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 - **README хоёр файлд** — `README.md` (англи), `README.mn.md` (монгол), хоёулангийн дээд талд
   "English · Монгол" мөртэй. Тест хоёр файлыг хоёуланг уншина: хэл сонгох мөр байх, флаг ба
   гарчиг таарах, release badge, build жишээ, статусын мөр, багцын тоо файл бүрт зөв байх.
+- **7 хамаарлын шинэчлэлийг гараар оруулж, pull request-үүдийг хаасан** (`98aba5a`) — checkout 7.0.1,
+  upload-artifact 7.0.2, goreleaser-action 7.3.0, docker/login-action 4.8.0, syft 0.24.3, builder image
+  golang 1.27, distroless digest. Action бүрийн SHA-г release tag-ийнхаа заасан commit-тай тулгасан.
+  Maintainer-ийн нэг commit тул түүхэнд bot commit байхгүй, Contributors жагсаалт өөрчлөгдөөгүй. CI,
+  static-scan, real-cluster, Pages, Release notes ногоон ажилласан; `release.yml` (goreleaser-action 7,
+  docker/login-action 4, syft) болон golang 1.27 builder-ийг дараагийн release л шалгана, тиймээс
+  дараагийн release тэдний тест болно.
+- **Module Overview** — `tatar-kuber doctor --controls` нь control-ууд, scanner бүрийн хамрах хүрээ
+  (control ба rule), ямар ч scanner шалгадаггүй control-ыг англи, монгол хэлээр, scanner эсвэл cluster
+  шаардахгүйгээр хэвлэнэ. `Registry.Coverage()`-г ашигладаг, `TestCoverageMatchesDoc` үүнийг
+  `docs/coverage.md`-тэй тулгана.
 - **README: "Тоо баримт" хэсэг ба холбоосын мөр** — хүснэгтэд control-ууд, scanner бүрт зураглагдсан
   rule, demo өгөгдлийн тоонууд (112 мэдээлсэн → тайланд 77, 25 control хүрсэн, нэгээс олон scanner
   олсон 4 finding, эрсдэл 19 / Critical) тус бүр дахин гаргах командтай байна.
@@ -641,26 +650,12 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 
 **Шийдвэр хүлээж буй, дараагийн release (v1.0.7)**
 
-1. **Нээлттэй 7 Dependabot PR** — 2026-12-16-нд хянасан, бүх шалгалт ногоон, нэгийг ч merge хийгээгүй.
-   Өөрчлөлтийг өөрсдийн commit-оор гараар оруулж PR-ийг хаана, bot-оос merge хийхгүй: bot Contributors
-   жагсаалтад орохгүй.
-   - *Бага эрсдэлтэй:* #13 distroless/static digest шинэчлэл; #4 syft, 0.24.x доторх patch.
-   - *Дунд, CI шалгадаг:* #14 `actions/checkout` 4 → 7.0.1 (15 удаа), #12 `actions/upload-artifact`
-     4 → 7.0.2 (3 удаа). Хоёулаа major шилжилт; бид artifact татдаггүй тул v4/v7 форматын зөрүү
-     хамаарахгүй.
-   - *Дунд, зөвхөн release л баталгаажуулна:* #6 `goreleaser-action` 6 → 7.3.0, #8
-     `docker/login-action` 3 → 4.8.0, #9 builder image `golang` 1.25 → 1.27 (`go.mod`: `go 1.22`,
-     toolchain 1.25.13).
-   - #4, #6, #8 дээр bot SHA-г солиод хүний бичсэн тайлбарыг (`# v3 (v3.6.0)`, гэтэл commit нь v4)
-     солиогүй: оруулахдаа тайлбарыг засна.
-   - **Нээлттэй issue #15** (drift workflow нээсэн): Trivy pin 0.76.1, upstream 0.77.0 — minor, rule ID
-     өөрчлөгдөж болох алхам; Checkov, Kubescape нь patch-аар хоцорсон. Pin зөөхдөө шинэ release-ийн
-     өөрийн checksum файлаас дахин уншиж, эхлээд rule шалгалтуудыг (`scripts/check-trivy-rules.py`,
-     mapping тест) дахин ажиллуулна.
+1. **Нээлттэй issue #15** (drift workflow нээсэн): Trivy pin 0.76.1, upstream 0.77.0 — minor, rule ID
+   өөрчлөгдөж болох алхам; Checkov, Kubescape нь patch-аар хоцорсон. Pin зөөхдөө шинэ release-ийн
+   өөрийн checksum файлаас дахин уншиж, эхлээд rule шалгалтуудыг (`scripts/check-trivy-rules.py`,
+   mapping тест) дахин ажиллуулна. Шинэ release-ийн checksum файлыг татах тул "тийм" хүлээнэ.
 2. **Release signing ба provenance (cosign)** — хийх үү, үгүй юу. Туршихад release хэрэгтэй.
-3. **Module Overview** — `doctor --controls` нь 33 canonical control, scanner тус бүрийн rule-ийн
-   тоо, ямар ч scanner шалгадаггүй control-уудыг `docs/coverage.md`-тэй ижил registry-ээс
-   хэвлэнэ. Жижиг, "тийм" гэхийг хүлээж байна.
+3. **Module Overview** — ✅ хийгдсэн, дээрхийг үз.
 4. **OpenSSF Scorecard** — API token шаардсан шалгуурыг maintainer өөрөө ажиллуулна.
 5. **Tatar-Triage-тай харьцуулалт** — `CHANGELOG.md`, `CONTRIBUTORS.md`, workflow-уудыг зөв
    харьцуулахад local clone хэрэгтэй.

@@ -700,6 +700,32 @@ severity-г ЭНД бичихгүй: canonical бүртгэл бол түүни�
 	"doctor.col.mode":      {"en": "MODE", "mn": "ГОРИМ"},
 	"doctor.yes":           {"en": "yes", "mn": "тийм"},
 	"doctor.no":            {"en": "no", "mn": "үгүй"},
+	"flag.doctor.controls": {
+		"en": "list the canonical controls and what each scanner covers (needs no scanner or cluster)",
+		"mn": "canonical control-ууд ба scanner бүрийн хамрах хүрээг харуулах (scanner, cluster шаардахгүй)",
+	},
+	"doctor.controls.header": {
+		"en": "TATAR-Kuber doctor — control coverage (registry %s, updated %s)\n\n",
+		"mn": "TATAR-Kuber doctor — control-ийн хамрах хүрээ (registry %s, шинэчилсэн %s)\n\n",
+	},
+	"doctor.controls.summary": {
+		"en": "  controls: %d · checked by a scanner: %d · not checked: %d · heuristic: %d\n\n",
+		"mn": "  control: %d · scanner шалгадаг: %d · шалгагддаггүй: %d · эвристик: %d\n\n",
+	},
+	"doctor.controls.col.controls": {"en": "CONTROLS", "mn": "CONTROL"},
+	"doctor.controls.col.rules":    {"en": "RULES", "mn": "RULE"},
+	"doctor.controls.unchecked": {
+		"en": "Not checked (no scanner rule maps to them):",
+		"mn": "Шалгагддаггүй (ямар ч scanner rule зураглагдаагүй):",
+	},
+	"doctor.controls.allchecked": {
+		"en": "Every control is checked by at least one scanner.",
+		"mn": "Control бүрийг дор хаяж нэг scanner шалгадаг.",
+	},
+	"doctor.controls.more": {
+		"en": "Every control against every scanner: docs/coverage.md\n",
+		"mn": "Control бүрийг scanner бүртэй нь: docs/coverage.md\n",
+	},
 	"doctor.none": {
 		"en": "No scanner is installed. You can still use offline mode: tatar-kuber scan --raw-dir ./raw",
 		"mn": "Ямар ч scanner суугаагүй байна. Offline горим ашиглаж болно: tatar-kuber scan --raw-dir ./raw",

@@ -17,6 +17,9 @@ tatar-kuber gate        --input scan-result.json [--policy .tatar-kuber.yaml] [-
                         # --baseline prev/scan-result.json : fail only on NEW and WORSENED
                         # refuses (exit 2) a scan-result.json that disagrees with itself; --skip-integrity-check
 tatar-kuber doctor      # which scanners are installed, versions, supported modes
+tatar-kuber doctor --controls
+                        # the canonical controls, what each scanner covers, what no scanner checks;
+                        # needs no scanner or cluster, always exits 0
 tatar-kuber diff        --old prev/scan-result.json --new out/scan-result.json
                         # trending: new / fixed / worsened / improved  [--fail-on-new high] [--format json]
 tatar-kuber top         --input scan-result.json [--limit 10]
@@ -164,6 +167,9 @@ tatar-kuber report      --input scan-result.json --format json | sarif | html | 
 tatar-kuber gate        --input scan-result.json [--policy .tatar-kuber.yaml] [--fail-on high] [--min-score N]
                         # --baseline prev/scan-result.json : зөвхөн шинэ ба дордсон finding дээр fail болно
 tatar-kuber doctor      # ямар scanner суусан, хувилбар, дэмжих горим
+tatar-kuber doctor --controls
+                        # canonical control-ууд, scanner бүрийн хамрах хүрээ, ямар scanner ч шалгадаггүй зүйл;
+                        # scanner, cluster шаардахгүй, үргэлж 0 буцаана
 tatar-kuber diff        --old prev/scan-result.json --new out/scan-result.json
                         # тренд: шинэ / зассан / дордсон / сайжирсан  [--fail-on-new high] [--format json]
 tatar-kuber top         --input scan-result.json [--limit 10]

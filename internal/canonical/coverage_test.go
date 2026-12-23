@@ -219,3 +219,35 @@ func categoryName(r *Registry, id string) string {
 	}
 	return id
 }
+
+// TestCoverageMatchesDoc — Registry.Coverage() (used by `doctor --controls`) must
+// agree with the numbers in the generated docs/coverage.md, which TestCoverageDoc
+// ties to the registry. Two views of one registry that disagree are worse than one.
+func TestCoverageMatchesDoc(t *testing.T) {
+	r, err := Load(regPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cov := r.Coverage()
+	doc, err := os.ReadFile(coveragePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		fmt.Sprintf("| Controls in the registry | **%d** |", cov.Controls),
+		fmt.Sprintf("| Checked by at least one scanner | **%d** |", cov.Checked),
+		fmt.Sprintf("| **Not checked** (no rule mapped) | **%d** |", cov.NotChecked),
+		fmt.Sprintf("| Heuristic (context-dependent, lower confidence) | %d |", cov.Heuristic),
+	}
+	for _, s := range cov.PerScanner {
+		want = append(want, fmt.Sprintf("| %s | %d | %d |", s.Scanner, s.Controls, s.Rules))
+	}
+	for _, w := range want {
+		if !strings.Contains(string(doc), w) {
+			t.Errorf("docs/coverage.md lacks %q although Registry.Coverage() computes it", w)
+		}
+	}
+	if cov.Checked+cov.NotChecked != cov.Controls || len(cov.Unchecked) != cov.NotChecked {
+		t.Errorf("inconsistent coverage: %+v", cov)
+	}
+}

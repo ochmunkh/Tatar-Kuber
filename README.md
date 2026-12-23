@@ -166,7 +166,7 @@ every commit (CI job `lab`, `verify-lab`) and keeps its own current counts in it
 | `diff` | What is new, fixed or worse between two scans |
 | `top` | What to fix first: the worst workloads and the controls that hit the most resources |
 | `attest` | A person's signed answer, with an expiry, for controls no scanner checks |
-| `doctor`, `update` | Which scanners are installed; install the pinned versions |
+| `doctor`, `update` | Which scanners are installed; install the pinned versions. `doctor --controls` lists the controls and what each scanner covers |
 
 Every command takes `--lang en|mn`. Exit codes: `0` ok, `1` policy violated, `2` runtime error,
 `3` usage error. Full flags, exit codes and the read-only RBAC for live scans:

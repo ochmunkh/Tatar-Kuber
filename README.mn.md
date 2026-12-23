@@ -153,7 +153,7 @@ Coverage-ийн мөрүүд [`docs/coverage.md`](docs/coverage.md)-ээс, demo
 | `diff` | Хоёр scan-ийн хооронд юу шинэ, засагдсан, дордсоныг харуулна |
 | `top` | Юуг түрүүлж засах: хамгийн муу workload-ууд, хамгийн олон resource-д хүрсэн control-ууд |
 | `attest` | Ямар ч scanner шалгадаггүй control-д хүний өгсөн, хугацаатай хариулт |
-| `doctor`, `update` | Аль scanner суусныг харуулах; пиннэсэн хувилбаруудыг суулгах |
+| `doctor`, `update` | Аль scanner суусныг харуулах; пиннэсэн хувилбаруудыг суулгах. `doctor --controls` нь control-ууд ба scanner бүрийн хамрах хүрээг харуулна |
 
 Команд бүр `--lang en|mn` авна. Exit code: `0` амжилттай, `1` бодлого зөрчигдсөн, `2` ажиллалтын алдаа,
 `3` хэрэглээний алдаа. Бүрэн флаг, exit code, live scan-д хэрэгтэй read-only RBAC:
