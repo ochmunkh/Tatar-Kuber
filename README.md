@@ -117,7 +117,7 @@ A larger regression corpus (vulnerable and hardened manifests) lives in
 
 | Scanner | Purpose | Live-tested with |
 |---|---|---|
-| Trivy | Image CVEs, secrets, misconfiguration | 0.76 |
+| Trivy | Image CVEs, secrets, misconfiguration | 0.77 |
 | Kubescape | NSA / MITRE / RBAC / compliance (primary posture engine) | 4.0 |
 | Checkov | IaC (YAML / Helm / Terraform) | 3.4 |
 | Popeye | Runtime hygiene (dead service, unused, broken reference) | 0.22 |

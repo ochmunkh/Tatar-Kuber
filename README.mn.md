@@ -104,7 +104,7 @@ CLI өөрөө default-оор англи хэлээр ярина; `--lang mn` э
 
 | Scanner | Зорилго | Бодит орчинд шалгасан |
 |---|---|---|
-| Trivy | Image CVE, secret, misconfiguration | 0.76 |
+| Trivy | Image CVE, secret, misconfiguration | 0.77 |
 | Kubescape | NSA / MITRE / RBAC / compliance (үндсэн posture engine) | 4.0 |
 | Checkov | IaC (YAML / Helm / Terraform) | 3.4 |
 | Popeye | Runtime hygiene (dead service, unused, broken reference) | 0.22 |

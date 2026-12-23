@@ -62,7 +62,7 @@ type tool struct {
 var catalogue = []tool{
 	{
 		Name:    "trivy",
-		Version: "0.76.1",
+		Version: "0.77.0",
 		Assets: map[string]asset{
 			"linux/amd64":  {URL: "https://github.com/aquasecurity/trivy/releases/download/v{v}/trivy_{v}_Linux-64bit.tar.gz", Archive: ArchiveTarGz},
 			"linux/arm64":  {URL: "https://github.com/aquasecurity/trivy/releases/download/v{v}/trivy_{v}_Linux-ARM64.tar.gz", Archive: ArchiveTarGz},

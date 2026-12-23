@@ -13,11 +13,11 @@
 #   cosign     "unverified" — signature checking is not implemented yet, so
 #              this file never says "verified".
 #
-# PROVENANCE — how each checksum below was obtained (trivy, kubescape: 2026-11-10;
-# popeye: 2026-10-18):
+# PROVENANCE — how each checksum below was obtained (trivy: 2026-12-23; kubescape:
+# 2026-11-10; popeye: 2026-10-18):
 #
 #   1. the release's own published checksum file was downloaded:
-#        trivy      trivy_0.74.0_checksums.txt
+#        trivy      trivy_0.77.0_checksums.txt
 #        kubescape  checksums.sha256
 #        popeye     checksums.sha256
 #   2. the line for each platform's artefact was read out of it
@@ -39,6 +39,13 @@
 # all 17 rules this corpus triggers still resolve to the same controls. That was
 # checked by hand against the Lab corpus before this pin moved.
 #
+# 0.77.0 (2026-12-23) was checked the same way, with the real binary: the Linux and
+# Windows archives were downloaded and their SHA-256 matched the upstream checksum
+# file. `trivy config` over examples/vulnerable/ emits the same 20 rules as 0.76.1,
+# 17 of them mapped and the 3 unmapped ones (KSV-0020, KSV-0021, KSV-0110) already
+# in schema/unmapped-baseline.json; scripts/check-trivy-rules.py reached all 6
+# required controls.
+#
 # checkov is deliberately unpinned: bridgecrewio publishes no checksum file, no
 # signature and no build attestation for its release archives, so there is
 # nothing to check against. `update` refuses it rather than installing a binary
@@ -46,12 +53,12 @@
 
 tools:
   trivy:
-    version: "0.76.1"
+    version: "0.77.0"
     sha256:
-      darwin/amd64: "7aa762eacd582052d053b62dcf972a1ab058abe39a57ccae234ed8894945b6b7"
-      darwin/arm64: "11a9b6cd2752011b54f01ea4bd0dbfa9f0c41dc6538d5a3f9d23955f471bf4e5"
-      linux/amd64:  "c7cbe3137fb8a48a17574bede3dd6beb16742d1e9772929940fc90082c39d9c0"
-      linux/arm64:  "e174dff2a6dba5e3ae41f8d0537a6324405bd08132497340304c6b20e0f16a1f"
+      darwin/amd64: "80418b41b3371b2013a28d438f6051e0d430ba6619a71efb4bcb423b367fdfd7"
+      darwin/arm64: "83a0ed9b360e31c07b9bdfed3dadea01136f83fbe3b7f6f57112b2aa033783c5"
+      linux/amd64:  "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+      linux/arm64:  "fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595"
     cosign:  "unverified"
   kubescape:
     version: "4.0.17"
