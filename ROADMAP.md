@@ -179,7 +179,29 @@ Theme: **every rule this tool enforces on a cluster, applied to the tool's own p
   "English · Монгол" line at the top. The tests read both: the language line must exist, flags and
   headings must match, and the release badge, build example, status line and package count are
   checked in each.
-- **Roadmap** — the README "Numbers" section and link row planned (Release 2 below).
+- **README: a "Numbers" section and a link row** — the table gives the controls, the mapped rules per
+  scanner and the demo-corpus figures (112 reported → 77 in the report, 25 controls reached, 4 findings
+  seen by more than one scanner, risk 19 / Critical), each with the command that reproduces it.
+  `TestREADMENumbersMatchTheirSources` compares every row with `docs/coverage.md` and
+  `testdata/golden/demo.json`. The Lab corpus counts are deliberately not copied: they live in the Lab
+  repository, change with it (69 → 71 this month) and no test here could keep a copy honest.
+- **Install paths pinned** — the README installs the release's `install.sh` by tag and quotes its SHA-256,
+  runs the binary with `VERSION=v…`, uses the image tag `1.0.6` instead of `:latest` and
+  `go install …@v1.0.6`; `TestREADMEInstallIsPinned` fails if any of these names an old release, if the
+  hash no longer matches `install.sh`, or if `:latest`, `@latest` or `/master/install.sh` comes back.
+  `install.sh` itself still says `master` in its header comment; editing it would change the hash the
+  README quotes for the last release, so that waits for the next one.
+- **Windows stated in the README** — a `.zip` per release, CI builds and tests there, `install.sh` and
+  `update` do not work, the scanners are installed by hand and the checksum pins do not cover them.
+- **Network behaviour of the scanners** — a README paragraph, and `docs/security.md` now says that
+  Trivy was **not measured**, why a live scan needs the internet, and that `TRIVY_SKIP_DB_UPDATE=true`
+  with a filled cache is untried. Still open: measure Trivy's destinations the way Kubescape's were,
+  and a real offline switch (item 9 below).
+- **kind setup retried once** — `real-cluster` tries `helm/kind-action` again after a pause when the
+  first attempt fails (the `kubectl` download flake), then checks `kubectl` and the cluster with a clear
+  message. Not yet proven by a failing run, only by the green ones.
+- **Authors are people** — `scripts/check-authorship.py` and the `authorship` CI job fail when a bot,
+  an AI tool or a company name is an author, co-author or contributor (`TestCheckAuthorshipScript`).
 - **Unmapped rules fail the build** — `schema/unmapped-baseline.json` lists the rules that are
   deliberately unmapped, each with a reason; one that is neither mapped nor listed fails `go test` and
   the daily `static-scan` / `real-cluster` workflows (`scripts/check-unmapped.py`).
@@ -266,13 +288,12 @@ What is true is listed here to be fixed; what is not is listed with the reason.
 6. **`verify-lab` counts, it does not attribute** — one scanner losing a control is hidden when another
    covers it. Record each scanner's expected contribution and check it. The corpus format belongs to
    the `tatar-kuber-lab` repository.
-7. **Windows is stated nowhere in the README** — CI builds and tests on Windows but `update` refuses
-   there. Say so plainly in the README, or add Windows assets to the catalogue.
-8. **Install paths use moving targets** — README shows `:latest` for Docker and `install.sh` from
-   `master`. Show a version tag or digest, and the checksum of `install.sh`.
-9. **No `--offline`, and the Trivy database download is undocumented** — `docs/security.md` records what
-   Kubescape, Popeye and Checkov contact, but not the Trivy DB. Document it, add a README line, then a
-   real `--offline` flag that uses a pre-fetched cache.
+7. **Windows is stated nowhere in the README** — ✅ done (see above). Adding Windows scanner assets to
+   the catalogue is still open and would make `update` work there.
+8. **Install paths use moving targets** — ✅ done (see above).
+9. **No `--offline`, and the Trivy database download is undocumented** — the README line and the
+   `docs/security.md` paragraph are done. Open: measure Trivy's destinations, then a real `--offline` flag
+   that uses a pre-fetched cache (Trivy's own switches exist; the tool does not yet drive them).
 10. **This roadmap is too large for the project** — 48 KB, with an operator, a dashboard, multi-cluster
     and an MCP server. Split it into "Next 6 months" (below) and "Vision", and stop numbering Vision
     items as releases.
@@ -295,6 +316,7 @@ What is true is listed here to be fixed; what is not is listed with the reason.
   page from the download server instead of the binary (`kubectl: line 1: syntax error`); the next runs
   passed. `kind` itself is checksum-verified by the action, `kubectl` is not. Options: retry the step,
   or check `kubectl version --client` right after it and fail with a clear message.
+  ✅ Both are in: the action is retried once after a pause and `kubectl` is checked.
 - `TestRun_Concurrent` (`internal/orchestrator`) asserts the adapters ran in parallel by wall-clock time
   (under 400 ms). With every package testing at once it measured 411 ms and failed; alone it passes
   every time. Assert on overlap (start and end times of the fake adapters) instead of on a fixed budget.
@@ -332,11 +354,7 @@ Theme: **make it the tool a security auditor reaches for.**
   kube-bench for CIS node checks, kubeaudit, or Terrascan). One clean adapter = one PR.
 - **Waiver/suppression maturity** — richer `.tatar-kuber.yaml` policy, expiring waivers with
   audit trail, per-team baselines.
-- **README: a measured "Numbers" section** — what the Lab corpus catches (findings on the
-  vulnerable manifests, none on the hardened ones), as a table next to the command that
-  reproduces it (`verify-lab`). The numbers are produced by running it, never written by hand.
-- **README: a link row under the title** — Install · Quick start · Documentation · live report,
-  next to the language selector, so a reader reaches the right section without scrolling.
+- **README: a measured "Numbers" section and a link row** — ✅ done, see "Since v1.0.6".
 
 ---
 
@@ -572,7 +590,29 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 - **README хоёр файлд** — `README.md` (англи), `README.mn.md` (монгол), хоёулангийн дээд талд
   "English · Монгол" мөртэй. Тест хоёр файлыг хоёуланг уншина: хэл сонгох мөр байх, флаг ба
   гарчиг таарах, release badge, build жишээ, статусын мөр, багцын тоо файл бүрт зөв байх.
-- **Roadmap** — README-ийн "Numbers" хэсэг ба холбоосын мөр төлөвлөгдсөн (доорх Release 2).
+- **README: "Тоо баримт" хэсэг ба холбоосын мөр** — хүснэгтэд control-ууд, scanner бүрт зураглагдсан
+  rule, demo өгөгдлийн тоонууд (112 мэдээлсэн → тайланд 77, 25 control хүрсэн, нэгээс олон scanner
+  олсон 4 finding, эрсдэл 19 / Critical) тус бүр дахин гаргах командтай байна.
+  `TestREADMENumbersMatchTheirSources` мөр бүрийг `docs/coverage.md`, `testdata/golden/demo.json`-тай
+  тулгана. Lab-ийн тоог зориуд хуулаагүй: тэд Lab репод байдаг, тэгээд хамт өөрчлөгддөг (энэ сард
+  69 → 71), энд ямар ч тест хуулбарыг үнэнд нь барьж чадахгүй.
+- **Суулгах замууд пиннэгдсэн** — README нь release-ийн `install.sh`-г tag-аар татаж SHA-256-г нь
+  бичсэн, binary-г `VERSION=v…`-ээр ажиллуулдаг, `:latest`-ийн оронд image tag `1.0.6`,
+  `go install …@v1.0.6` ашигладаг; `TestREADMEInstallIsPinned` аль нэг нь хуучин release нэрлэвэл,
+  hash `install.sh`-тай таарахаа болих юм уу `:latest`, `@latest`, `/master/install.sh` эргэж ирвэл унана.
+  `install.sh`-ийн толгойн тайлбар `master` гэсэн хэвээр: үүнийг засвал README-д бичсэн сүүлийн
+  release-ийн hash өөрчлөгдөх тул дараагийн release хүртэл хүлээнэ.
+- **Windows README-д бичигдсэн** — release бүрд `.zip`, CI тэнд build ба test хийдэг, `install.sh`
+  болон `update` ажиллахгүй, scanner-ийг гараар суулгана, checksum пин тэднийг хамаарахгүй.
+- **Scanner-уудын сүлжээний зан төлөв** — README-д догол мөр, `docs/security.md`-д Trivy-ийг
+  **хэмжээгүй**, live scan яагаад интернет шаардахыг, `TRIVY_SKIP_DB_UPDATE=true` + дүүрсэн кэш
+  туршаагүйг бичсэн. Нээлттэй: Trivy-ийн хаягийг Kubescape-ийг хэмжсэн аргаар хэмжих, жинхэнэ
+  offline унтраалга (доорх 9).
+- **kind-ийн тохиргоог нэг удаа дахин оролддог** — эхний оролдлого унавал (`kubectl` татах түр алдаа)
+  `real-cluster` түр хүлээгээд `helm/kind-action`-ыг дахин ажиллуулж, дараа нь `kubectl` ба cluster-ийг
+  ойлгомжтой мессежтэй шалгана. Унасан run-аар хараахан батлагдаагүй, зөвхөн ногоон run-аар.
+- **Зохиогч бол хүн** — `scripts/check-authorship.py` болон CI-ийн `authorship` job нь bot, AI
+  хэрэгсэл, компанийн нэр author, co-author, contributor болбол унана (`TestCheckAuthorshipScript`).
 - **Зураглаагүй rule build унагадаг боллоо** — `schema/unmapped-baseline.json` нь зориуд
   зураглаагүй rule-уудыг шалтгаантай нь жагсаана; зураглаагүй мөртөө жагсаалтад ч байхгүй rule
   `go test` болон өдөр бүрийн `static-scan` / `real-cluster` workflow-г унагана
@@ -662,13 +702,12 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
 6. **`verify-lab` тоолдог, хамааруулдаггүй** — нэг scanner control алдахад нөгөө нь хаасан бол
    харагдахгүй. Scanner бүрийн хүлээгдэх хувь нэмрийг бичиж шалгана. Corpus-ийн формат
    `tatar-kuber-lab` репод хамаарна.
-7. **Windows-ийн тухай README-д огт байхгүй** — CI Windows дээр build/test хийдэг, `update` үүнд
-   татгалздаг. README-д ил бичих, эсвэл каталогт Windows asset нэмнэ.
-8. **Суулгах замууд хөдөлдөг зорилт ашиглаж байна** — README-д Docker `:latest`, `install.sh` нь
-   `master`-ээс. Хувилбарын tag эсвэл digest, `install.sh`-ийн checksum-ыг үзүүлнэ.
-9. **`--offline` байхгүй, Trivy DB-ийн таталт баримтжаагүй** — `docs/security.md` нь Kubescape,
-   Popeye, Checkov-ийн хандалтыг бичсэн ч Trivy DB-г бичээгүй. Баримтжуулж, README-д нэг мөр нэмж,
-   дараа нь урьдчилан татсан кэш ашигладаг жинхэнэ `--offline` флаг хийнэ.
+7. **Windows-ийн тухай README-д огт байхгүй** — ✅ хийгдсэн (дээрхийг үз). Каталогт Windows scanner
+   asset нэмэх нь нээлттэй хэвээр, нэмбэл `update` тэнд ажиллана.
+8. **Суулгах замууд хөдөлдөг зорилт ашиглаж байна** — ✅ хийгдсэн (дээрхийг үз).
+9. **`--offline` байхгүй, Trivy DB-ийн таталт баримтжаагүй** — README-ийн мөр, `docs/security.md`-ийн
+   догол мөр хийгдсэн. Нээлттэй: Trivy-ийн хаягийг хэмжих, дараа нь урьдчилан татсан кэш ашигладаг
+   жинхэнэ `--offline` флаг (Trivy-ийн өөрийн унтраалга бий; манай хэрэгсэл тэдгээрийг хараахан жолооддоггүй).
 10. **Энэ roadmap төсөлдөө хэт том** — 48 KB, дотор нь operator, dashboard, multi-cluster, MCP
     server. "Next 6 months" (доор) ба "Vision" гэж хуваагаад, Vision-ийг release гэж дугаарлахаа
     болино.
@@ -692,6 +731,7 @@ v1.0.0-ийн бодит live run-ыг аудит хийхэд 11 finding бүг
   XML алдааны хуудас ирсэнтэй холбоотой (`kubectl: line 1: syntax error`); дараагийн ажиллалтууд
   амжилттай. `kind`-ийг action checksum-аар шалгадаг, `kubectl`-ийг шалгадаггүй. Хувилбар: алхмыг
   дахин оролдох, эсвэл дараа нь `kubectl version --client` шалгаж тодорхой алдаагаар унагах.
+  ✅ Хоёулаа орсон: action-ыг түр хүлээгээд нэг удаа дахин ажиллуулж, `kubectl`-ийг шалгадаг.
 - `TestRun_Concurrent` (`internal/orchestrator`) adapter-ууд зэрэг ажилласныг хананы цагаар (400 мс-ээс
   бага) шалгадаг. Бүх багц зэрэг тестлэхэд 411 мс гарч унасан, ганцаараа ажиллуулахад үргэлж өнгөрдөг.
   Тогтсон хугацаанд биш, хуурамч adapter-уудын эхлэх/дуусах цагийн давхцлаар шалгадаг болгоно.
@@ -728,11 +768,7 @@ kube-bench adapter · container түвшний dedup · Kubescape-ийн дүр�
   (нэр дэвшигч: CIS node-д kube-bench, эсвэл kubeaudit, Terrascan). Нэг цэвэр adapter = нэг PR.
 - **Waiver/suppression боловсронгуй** — илүү баялаг `.tatar-kuber.yaml`, хугацаатай waiver +
   аудитын мөр, багийн baseline.
-- **README: хэмжсэн "Numbers" хэсэг** — Lab corpus юуг барьдаг (эмзэг manifest дээр хэдэн
-  finding, хатууруулсан дээр нэг ч үгүй)-ийг хүснэгтээр, үүнийг давтан гаргадаг командын
-  (`verify-lab`) хажууд. Тоог гараар бичихгүй, команд ажиллуулж гаргана.
-- **README: гарчгийн доорх холбоосын мөр** — Install · Quick start · Documentation · live
-  report, хэл сонгогчийн хажууд, уншигч гүйлгэхгүйгээр хүссэн хэсэгтээ хүрнэ.
+- **README: хэмжсэн "Тоо баримт" хэсэг ба холбоосын мөр** — ✅ хийгдсэн, "v1.0.6-ийн дараа"-г үз.
 
 ---
 
