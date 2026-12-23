@@ -46,9 +46,18 @@ A security tool should hold itself to the standard it enforces:
   afterwards the scanner is reported `unavailable` and not run. `scan` writes `raw/SHA256SUMS`
   (`sha256sum` format) and `scan --raw-dir` refuses a directory that no longer matches it.
   Checkov is started with `BC_SKIP_MAPPING=TRUE`: without it, it calls
-  `api0.prismacloud.io` on every run. Trivy's secret and misconfiguration scans make no network
-  call; its vulnerability scan downloads its database. Kubescape and Popeye were measured on a
-  kind cluster with a DNS-logging resolver: Popeye talks only to the cluster's API server.
+  `api0.prismacloud.io` on every run. Trivy was not measured. It runs with `--scanners misconfig,vuln,secret`, and the
+  vulnerability scan needs Trivy's vulnerability database (and, for Java images, its Java
+  database), which Trivy downloads on first use and refreshes later, so a live `scan` needs the
+  internet unless that cache is already filled; Trivy may also fetch its misconfiguration checks.
+  Which hosts it contacts is in Trivy's own documentation for the pinned version and is not
+  verified here (measuring it the way Kubescape was is on the roadmap). TATAR-Kuber passes no
+  `--skip-db-update`; Trivy reads its flags from `TRIVY_*` environment variables, which scanners
+  inherit and `TATAR_STRICT_ENV=1` still allows, so `TRIVY_SKIP_DB_UPDATE=true` together with a
+  cache filled earlier should keep it offline — not yet tried through TATAR-Kuber, and there is no
+  offline switch in `scan` yet. `scan --raw-dir` never touches the network or a cluster. Kubescape
+  and Popeye were measured on a kind cluster with a DNS-logging resolver: Popeye talks only to the
+  cluster's API server.
   Kubescape also contacts `github.com` and `release-assets.githubusercontent.com` (policy
   download) and `tuf-repo-cdn.sigstore.dev` (signature verification). TATAR-Kuber sets
   `KS_SKIP_UPDATE_CHECK=true`, which removes a further per-run request to
@@ -110,10 +119,17 @@ Found a vulnerability? See [`SECURITY.md`](../SECURITY.md) — GitHub's **Securi
   (`tools.lock.yaml`-ийн `installed_sha256`) тулгана; дараа нь өөрчлөгдсөн бол scanner
   `unavailable` болж ажиллахгүй. `scan` нь `raw/SHA256SUMS` (`sha256sum` формат) бичнэ,
   `scan --raw-dir` нь үүнтэй таарахгүй хавтсыг татгалзана. Checkov-г `BC_SKIP_MAPPING=TRUE`-тай эхлүүлнэ: үгүй бол run бүрд
-  `api0.prismacloud.io` руу хандана. Trivy-ийн secret болон misconfiguration скан сүлжээнд
-  хандахгүй; vulnerability скан нь өөрийн database-ийг татна. Kubescape, Popeye-ийг kind
-  cluster дээр DNS-ийг бүртгэдэг resolver-ээр хэмжсэн: Popeye зөвхөн cluster-ийн API server-тэй
-  харилцана. Kubescape нэмээд `github.com`, `release-assets.githubusercontent.com` (policy татах),
+  `api0.prismacloud.io` руу хандана. Trivy-ийг хэмжээгүй. Энэ нь `--scanners misconfig,vuln,secret`-ээр ажилладаг бөгөөд
+  vulnerability скан нь Trivy-ийн vulnerability database (Java image-д Java database)-ийг шаарддаг;
+  Trivy үүнийг анх ашиглахдаа татаж, дараа нь шинэчилдэг тул кэш нь өмнө нь дүүргэгдээгүй бол live
+  `scan` интернет шаардана; Trivy мөн misconfiguration-ийн шалгалтуудаа татаж магадгүй. Аль host руу
+  хандахыг пиннэсэн хувилбарын Trivy-ийн өөрийн баримт хэлнэ, энд баталгаажуулаагүй (Kubescape-ийг
+  хэмжсэн аргаар хэмжих нь roadmap-д бий). TATAR-Kuber `--skip-db-update` дамжуулдаггүй; Trivy флагаа
+  `TRIVY_*` орчны хувьсагчаас уншдаг, scanner-ууд тэдгээрийг өвлөнө, `TATAR_STRICT_ENV=1` ч зөвшөөрнө,
+  тиймээс `TRIVY_SKIP_DB_UPDATE=true`-г өмнө нь дүүргэсэн кэштэй хамт ашиглавал offline байх ёстой —
+  TATAR-Kuber-ээр дамжуулан туршаагүй, `scan`-д offline унтраалга одоохондоо алга. `scan --raw-dir`
+  сүлжээнд ч, cluster-т ч хэзээ ч хандахгүй. Kubescape, Popeye-ийг kind cluster дээр DNS-ийг бүртгэдэг
+  resolver-ээр хэмжсэн: Popeye зөвхөн cluster-ийн API server-тэй харилцана. Kubescape нэмээд `github.com`, `release-assets.githubusercontent.com` (policy татах),
   `tuf-repo-cdn.sigstore.dev` (гарын үсэг шалгах) руу хандана. TATAR-Kuber нь
   `KS_SKIP_UPDATE_CHECK=true` тохируулж `version-check.ks-services.co` руу run бүрд хийдэг
   нэмэлт хүсэлтийг устгадаг, `--keep-local` дамжуулдаг тул үр дүн хэзээ ч Kubescape account руу

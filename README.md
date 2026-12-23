@@ -2,6 +2,8 @@
 
 **English** · [Монгол](README.mn.md)
 
+[Install](#install) · [Quick start](#quick-start-offline-no-cluster-no-scanner-install) · [Sample report](https://ochmunkh.github.io/Tatar-Kuber/) · [Numbers](#numbers) · [Coverage](docs/coverage.md) · [Roadmap](ROADMAP.md)
+
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-security-326CE5?logo=kubernetes&logoColor=white)
@@ -68,19 +70,31 @@ Design rules: **read-only first** (`get`/`list`/`watch` only), **scanner agnosti
 # Homebrew (macOS / Linux)
 brew install ochmunkh/tap/tatar-kuber
 
-# Linux / macOS — downloads the release binary and verifies its checksum
-curl -fsSL https://raw.githubusercontent.com/ochmunkh/Tatar-Kuber/master/install.sh | sh
+# Linux / macOS — fetch the installer of a release, check it, then run it
+curl -fsSLO https://raw.githubusercontent.com/ochmunkh/Tatar-Kuber/v1.0.6/install.sh
+echo "144d1f1b4c42b98d1e944a8045e076b0527c0a22f576911b759c805e3f9b93f7  install.sh" | sha256sum -c -      # macOS: shasum -a 256 -c -
+VERSION=v1.0.6 sh install.sh
 
-# Docker
-docker run --rm -v "$PWD:/work" -w /work ghcr.io/ochmunkh/tatar-kuber:latest \
+# Docker — a version, not :latest (which moves)
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/ochmunkh/tatar-kuber:1.0.6 \
     scan --raw-dir ./raw --out-dir .
 
 # From source
-go install github.com/ochmunkh/tatar-kuber/cmd/tatar-kuber@latest
+go install github.com/ochmunkh/tatar-kuber/cmd/tatar-kuber@v1.0.6
 ```
 
-For live scanning the four scanners must be installed. `tatar-kuber doctor` shows which are, and
-`tatar-kuber update` installs the pinned versions after verifying each checksum.
+Everything above is pinned to release v1.0.6: the installer (by tag and by SHA-256), the binary it
+downloads (checked against that release's `checksums.txt`), the image tag and the Go module version.
+For an image that cannot be re-pushed under the same tag, pin its digest:
+`docker buildx imagetools inspect ghcr.io/ochmunkh/tatar-kuber:1.0.6` prints it.
+
+**Windows.** Each release has a `.zip` for Windows (amd64 and arm64) and CI builds and tests there, but
+`install.sh` and `tatar-kuber update` do not work on Windows: the scanner catalogue pins no Windows
+downloads. Install the four scanners yourself; `tatar-kuber doctor` shows which it finds. The checksum
+pinning of `tools.lock.yaml` does not apply to scanners you install by hand.
+
+For live scanning on Linux and macOS the four scanners must be installed. `tatar-kuber doctor` shows which
+are, and `tatar-kuber update` installs the pinned versions after verifying each checksum.
 
 ## Quick start (offline, no cluster, no scanner install)
 
@@ -111,6 +125,36 @@ A larger regression corpus (vulnerable and hardened manifests) lives in
 The versions are the ones pinned in [`tools.lock.yaml`](tools.lock.yaml) and exercised daily by the
 [real-cluster workflow](.github/workflows/real-cluster.yml). A scanner that renames a flag shows up as
 `error` / `unavailable` in the report's *Scanner coverage* table, not as a silent zero.
+
+**Network.** `scan --raw-dir` and `report` work fully offline. A live `scan` talks to the cluster's API
+server, and the scanners reach out on their own: Trivy downloads its vulnerability database and Kubescape
+its policies, so a fully offline live scan needs those caches filled beforehand (an offline switch is on the
+[roadmap](ROADMAP.md)). What each scanner contacts, and what was measured and what was not:
+[`docs/security.md`](docs/security.md).
+
+## Numbers
+
+Every figure below can be reproduced from this repository, offline, in seconds. They describe the
+pipeline on a deliberately vulnerable demo corpus, not the health of any real cluster.
+
+| What | Number |
+|---|---|
+| Canonical controls | **33** — **32** checked by at least one scanner, **1** not checked (`TATAR-NET-004`) |
+| Scanner rules mapped to a control | Trivy **25** · Kubescape **35** · Checkov **35** · Popeye **15** |
+| Demo corpus: findings the scanners reported → findings in the report | **112 → 77**, after merging duplicates and rolling Pods up to their controller |
+| Demo corpus: controls reached | **25** of 33 |
+| Demo corpus: findings seen by more than one scanner | **4** (3 by two, 1 by three) |
+| Demo corpus: risk | **19** / 100, band **Critical** — 2 CRITICAL · 19 HIGH · 35 MEDIUM · 19 LOW · 2 INFO |
+
+```bash
+tatar-kuber scan --raw-dir examples/demo --out-dir out
+jq '.summary | {total_findings, risk_score, counts}' out/scan-result.json
+```
+
+The coverage rows come from [`docs/coverage.md`](docs/coverage.md) and the demo rows from the committed
+golden file `testdata/golden/demo.json`; a test fails if this table disagrees with either. The larger
+regression corpus in [**tatar-kuber-lab**](https://github.com/ochmunkh/tatar-kuber-lab) is checked against
+every commit (CI job `lab`, `verify-lab`) and keeps its own current counts in its README.
 
 ## Commands
 
@@ -154,7 +198,7 @@ A security tool should hold itself to the standard it enforces. In short:
 - **The gate checks its input.** A `scan-result.json` that disagrees with itself is refused. This is a consistency check, not a signature.
 - **Inputs are bounded and output is owner-only** (mode `0600`).
 
-Details and the network behaviour measured for each scanner: [`docs/security.md`](docs/security.md).
+Details and the network behaviour of each scanner (measured where it says so): [`docs/security.md`](docs/security.md).
 Found a vulnerability? See [`SECURITY.md`](SECURITY.md) — GitHub's **Security → Report a vulnerability** (private disclosure).
 
 ## Scope

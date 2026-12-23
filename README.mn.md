@@ -2,6 +2,8 @@
 
 [English](README.md) · **Монгол**
 
+[Суулгах](#суулгах) · [Түргэн эхлэл](#түргэн-эхлэл-offline--cluster-ба-scanner-суулгах-шаардлагагүй) · [Жишээ тайлан](https://ochmunkh.github.io/Tatar-Kuber/) · [Тоо баримт](#тоо-баримт) · [Хамрах хүрээ](docs/coverage.md) · [Roadmap](ROADMAP.md)
+
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-security-326CE5?logo=kubernetes&logoColor=white)
@@ -58,18 +60,30 @@ tatar-kuber report --input out/scan-result.json --format html --lang mn --out re
 # Homebrew (macOS / Linux)
 brew install ochmunkh/tap/tatar-kuber
 
-# Linux / macOS — release binary татаж checksum шалгана
-curl -fsSL https://raw.githubusercontent.com/ochmunkh/Tatar-Kuber/master/install.sh | sh
+# Linux / macOS — release-ийн суулгагчийг татаж, шалгаад, дараа нь ажиллуулна
+curl -fsSLO https://raw.githubusercontent.com/ochmunkh/Tatar-Kuber/v1.0.6/install.sh
+echo "144d1f1b4c42b98d1e944a8045e076b0527c0a22f576911b759c805e3f9b93f7  install.sh" | sha256sum -c -      # macOS: shasum -a 256 -c -
+VERSION=v1.0.6 sh install.sh
 
-# Docker
-docker run --rm -v "$PWD:/work" -w /work ghcr.io/ochmunkh/tatar-kuber:latest scan --raw-dir ./raw --out-dir .
+# Docker — :latest биш, хувилбар (latest нь хөдөлдөг)
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/ochmunkh/tatar-kuber:1.0.6 scan --raw-dir ./raw --out-dir .
 
 # Эх кодоос
-go install github.com/ochmunkh/tatar-kuber/cmd/tatar-kuber@latest
+go install github.com/ochmunkh/tatar-kuber/cmd/tatar-kuber@v1.0.6
 ```
 
-Live scan хийхэд дөрвөн scanner суусан байх ёстой. `tatar-kuber doctor` аль нь суусныг харуулна,
-`tatar-kuber update` нь пиннэсэн хувилбаруудыг checksum шалгаад суулгана.
+Дээрх бүхэн release v1.0.6-д пиннэгдсэн: суулгагч (tag болон SHA-256-аар), түүний татдаг binary (тухайн
+release-ийн `checksums.txt`-ээр шалгагдана), image-ийн tag, Go модулийн хувилбар. Нэг tag-аар дахин
+түлхэж болохгүй image хэрэгтэй бол digest-ээр нь пиннэ:
+`docker buildx imagetools inspect ghcr.io/ochmunkh/tatar-kuber:1.0.6` нь үүнийг хэвлэнэ.
+
+**Windows.** Release бүрд Windows-ийн `.zip` (amd64, arm64) байдаг, CI тэнд build ба test хийдэг, гэхдээ
+`install.sh` болон `tatar-kuber update` Windows дээр **ажилладаггүй**: scanner-ийн каталогт Windows-ийн
+татаж авах файл пиннэгдээгүй. Дөрвөн scanner-ийг өөрөө суулгана; `tatar-kuber doctor` аль нь олдсоныг
+харуулна. `tools.lock.yaml`-ийн checksum пин нь гараар суулгасан scanner-д хамаарахгүй.
+
+Linux, macOS дээр live scan хийхэд дөрвөн scanner суусан байх ёстой. `tatar-kuber doctor` аль нь суусныг
+харуулна, `tatar-kuber update` нь пиннэсэн хувилбаруудыг checksum шалгаад суулгана.
 
 ## Түргэн эхлэл (offline — cluster ба scanner суулгах шаардлагагүй)
 
@@ -98,6 +112,36 @@ CLI өөрөө default-оор англи хэлээр ярина; `--lang mn` э
 Хувилбарууд нь [`tools.lock.yaml`](tools.lock.yaml)-д пиннэгдсэн, [real-cluster workflow](.github/workflows/real-cluster.yml)
 өдөр бүр бодитоор ажиллуулдаг хувилбарууд. Флагаа сольсон scanner нь тайлангийн *Scanner хамрах хүрээ*
 хүснэгтэд `error` / `unavailable` гэж харагдана — чимээгүй тэг болохгүй.
+
+**Сүлжээ.** `scan --raw-dir` болон `report` бүрэн offline ажиллана. Live `scan` нь cluster-ийн API
+server-тэй харилцаж, scanner-ууд өөрсдөө гадагш хандана: Trivy vulnerability database-аа, Kubescape
+policy-гаа татдаг тул бүрэн offline live scan хийхэд тэр кэшүүдийг урьдчилан дүүргэсэн байх ёстой
+(offline унтраалга [roadmap](ROADMAP.md)-д бий). Scanner бүр аль хаяг руу хандах, юуг хэмжсэн, юуг
+хэмжээгүй нь: [`docs/security.md`](docs/security.md).
+
+## Тоо баримт
+
+Доорх тоо бүрийг энэ repository-оос offline, хэдхэн секундэд дахин гаргаж болно. Тэд зориуд эмзэг demo
+өгөгдөл дээрх pipeline-ийг хэмждэг, ямар нэг бодит cluster-ийн эрүүл мэндийг биш.
+
+| Юу | Тоо |
+|---|---|
+| Canonical control | **33** — **32** нь дор хаяж нэг scanner-аар шалгагддаг, **1** нь шалгагддаггүй (`TATAR-NET-004`) |
+| Control-д зураглагдсан scanner rule | Trivy **25** · Kubescape **35** · Checkov **35** · Popeye **15** |
+| Demo өгөгдөл: scanner-ийн мэдээлсэн finding → тайлан дахь finding | **112 → 77**, давхардлыг нэгтгэж, Pod-ыг controller руу нь нэгтгэсний дараа |
+| Demo өгөгдөл: хүрсэн control | 33-аас **25** |
+| Demo өгөгдөл: нэгээс олон scanner-ийн олсон finding | **4** (3 нь хоёроор, 1 нь гураваар) |
+| Demo өгөгдөл: эрсдэл | 100-аас **19**, түвшин **Critical** — 2 CRITICAL · 19 HIGH · 35 MEDIUM · 19 LOW · 2 INFO |
+
+```bash
+tatar-kuber scan --raw-dir examples/demo --out-dir out
+jq '.summary | {total_findings, risk_score, counts}' out/scan-result.json
+```
+
+Coverage-ийн мөрүүд [`docs/coverage.md`](docs/coverage.md)-ээс, demo-ийн мөрүүд repo-д байгаа golden файл
+`testdata/golden/demo.json`-оос ирнэ; энэ хүснэгт аль нэгтэй нь зөрвөл тест унана. Илүү том regression
+өгөгдөл [**tatar-kuber-lab**](https://github.com/ochmunkh/tatar-kuber-lab) commit бүр дээр шалгагддаг
+(CI-ийн `lab` job, `verify-lab`), одоогийн тоогоо өөрийн README-д хадгална.
 
 ## Командууд
 
@@ -141,7 +185,7 @@ CLI өөрөө default-оор англи хэлээр ярина; `--lang mn` э
 - **Gate өөрийн оролтыг шалгана.** Өөртэйгөө зөрсөн `scan-result.json`-оос татгалзана. Энэ бол тууштай байдлын шалгалт, гарын үсэг биш.
 - **Оролт хязгаартай, гаралт зөвхөн эзэмшигчид** (эрх `0600`).
 
-Дэлгэрэнгүй ба scanner бүрийн хэмжсэн сүлжээний зан төлөв: [`docs/security.md`](docs/security.md).
+Дэлгэрэнгүй ба scanner бүрийн сүлжээний зан төлөв (хэмжсэн газартаа тэгж заасан): [`docs/security.md`](docs/security.md).
 Эмзэг байдал олсон уу? [`SECURITY.md`](SECURITY.md) — GitHub-ын **Security → Report a vulnerability** (хаалттай мэдээлэл).
 
 ## Хамрах хүрээ

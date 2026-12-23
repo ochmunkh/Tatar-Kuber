@@ -128,8 +128,13 @@ func TestREADMEPackageCount(t *testing.T) {
 // (`--raw-dir-ээр`) залгагддаг тул төгсгөлийн зураасыг хална.
 var flagToken = regexp.MustCompile(`--[A-Za-z][A-Za-z0-9-]*`)
 
+// linkTarget — markdown холбоосын хаяг `](...)`. Тэнд `--` нь флаг биш: GitHub-ын
+// anchor нь " — "-г `--` болгодог (`#…offline--cluster-ба…`), тиймээс хаягийг хасна.
+var linkTarget = regexp.MustCompile(`\]\([^)]*\)`)
+
 func flagSet(s string) map[string]bool {
 	out := map[string]bool{}
+	s = linkTarget.ReplaceAllString(s, "]")
 	for _, m := range flagToken.FindAllString(s, -1) {
 		out[strings.TrimRight(m, "-")] = true
 	}
@@ -172,6 +177,7 @@ var enToMN = map[string]string{
 	"Install":      "Суулгах",
 	"Quick start (offline, no cluster, no scanner install)": "Түргэн эхлэл (offline — cluster ба scanner суулгах шаардлагагүй)",
 	"Scanners":      "Scanner-ууд",
+	"Numbers":       "Тоо баримт",
 	"Commands":      "Командууд",
 	"CI/CD gate":    "CI/CD gate",
 	"Security":      "Аюулгүй байдал",
